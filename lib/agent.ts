@@ -79,6 +79,7 @@ function buildPrompt(conversation: Conversation, history: Message[]) {
 
   const context = `KLIENT
 Jméno: ${conversation.name}
+E-mail: ${conversation.email} (už ho máme, neptej se na něj znovu)
 Firma: ${conversation.company || 'neuvedeno'}
 Web: ${conversation.website || 'neuvedeno'}
 
