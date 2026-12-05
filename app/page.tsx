@@ -1,12 +1,9 @@
-import { CitationNet } from '@/components/CitationNet';
+import { AiDemo } from '@/components/AiDemo';
 import { ClientLogos } from '@/components/ClientLogos';
 import { ContactChat } from '@/components/ContactChat';
 import { CursorFx } from '@/components/CursorFx';
 import { GeoScrolly } from '@/components/GeoScrolly';
-import { HorizontalSteps } from '@/components/HorizontalSteps';
-import { QueryToCitation } from '@/components/QueryToCitation';
 import { Reveal } from '@/components/Reveal';
-import { StatCounter } from '@/components/StatCounter';
 import { PACKAGES } from '@/lib/knowledge';
 
 const COMPARE = [
@@ -109,7 +106,7 @@ export default function Home() {
 
       <main>
         {/* HERO */}
-        <section className="hero wrap" data-trail>
+        <section className="hero wrap">
           <p className="hero-kicker mega">ať vás ai doporučuje</p>
           <h1 className="mega hero-word">
             creatio<span className="dot">.</span>
@@ -124,10 +121,12 @@ export default function Home() {
 
         <ClientLogos />
 
-        <GeoScrolly />
+        {/* DEMO */}
+        <section className="section wrap" aria-label="Ukázka odpovědi AI">
+          <AiDemo />
+        </section>
 
-        {/* DEMO: od dotazu k citaci */}
-        <QueryToCitation />
+        <GeoScrolly />
 
         {/* CO JE GEO */}
         <section className="section wrap" id="co-je-geo">
@@ -175,7 +174,7 @@ export default function Home() {
         {/* STATISTIKA */}
         <section className="section wrap">
           <Reveal className="stat">
-            <StatCounter value={40} />
+            <p className="mega stat-num">40 %</p>
             <p className="lead">
               až o tolik může vzrůst viditelnost obsahu v odpovědích ai, když doplníte citace, čísla a zdroje.
               <small>
@@ -186,8 +185,6 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <CitationNet />
-
         {/* PRO KOHO */}
         <section className="section wrap" id="pro-koho">
           <Reveal>
@@ -196,15 +193,15 @@ export default function Home() {
             </h2>
           </Reveal>
           <div className="who">
-            <div data-reveal="„komu v praze svěřit účetnictví s.r.o.?“">
+            <div>
               <b>služby a b2b</b>
               klient si vás před poptávkou „proklepne“. často už v chatgpt.
             </div>
-            <div data-reveal="„jaký vysavač na psí chlupy?“">
+            <div>
               <b>e-shopy s radou</b>
               „jaký kávovar do 10 tisíc?“ ai odpoví konkrétními značkami. buďte mezi nimi.
             </div>
-            <div data-reveal="„kdo v brně opraví střechu ještě letos?“">
+            <div>
               <b>lokální firmy</b>
               řemeslníci, kliniky, studia. „kdo v brně...“ je přesně ten dotaz.
             </div>
@@ -215,7 +212,25 @@ export default function Home() {
           </p>
         </section>
 
-        <HorizontalSteps steps={STEPS} />
+        {/* JAK */}
+        <section className="section wrap" id="jak">
+          <Reveal>
+            <h2 className="mega h-l">
+              <span className="red">jak</span> na to
+            </h2>
+          </Reveal>
+          <div className="steps">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.title} className="step">
+                <span className="mega step-num">{i + 1}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         {/* CENÍK */}
         <section className="section wrap" id="cenik">

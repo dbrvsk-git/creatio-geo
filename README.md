@@ -36,15 +36,10 @@ Z toho vznikly tři balíčky (Rentgen, Rozjezd, Parťák) a čtyři kroky "jak 
 
 ### Dynamické prvky
 
-Scrollové animace jsou v GSAP (ScrollTrigger: připnutí sekce a animace vázaná na scroll):
-
-1. **Scrollytelling "GEO".** Rozházená písmena g e o se složí, rozbalí do "generative engine optimization" a pak scroll proletí dírou v písmenu "o" do další sekce.
-2. **Od dotazu k citaci.** Na telefonu se napíše dotaz, AI odpoví bez vaší firmy, pak se s GEO firma vsune na první místo a přiletí zdroje, které ji citují. Vlevo se zvýrazňují tři kroky příběhu.
-3. **Síť citací.** Od sedmi AI asistentů se kreslí čáry k "vaší značce", po čarách běhají citace. Na mobilu je síť přeskládaná na výšku.
-4. **Čítač 40 %**, který se při scrollu načítá od nuly.
-5. **Kroky "jak na to" jako vodorovný pás**, který jede do strany při scrollu dolů, s ukazatelem průběhu.
-6. **Efekty kurzoru** (jen myš): světlo kolem kurzoru přes celou stránku, stopa karet z AI odpovědí za kurzorem v úvodu a karta s ukázkovým dotazem po najetí na sekci "pro koho".
-7. Běžící pás s logy klientů, postupné odkrývání sekcí a **kontaktní formulář, který se promění v chat** s AI agentem.
+1. **Simulace odpovědi AI "bez GEO / s GEO".** Otázka se napíše sama, AI odpoví a přepínač ukáže rozdíl: bez GEO vaše firma v odpovědi chybí, s GEO je první a citovaná. Sama se přepíná, dokud na ni uživatel neklikne.
+2. **Scrollytelling "GEO" v GSAP** (ScrollTrigger, připnutá sekce řízená scrollem). Rozházená písmena g e o se složí, rozbalí do "generative engine optimization" a pak scroll proletí dírou v písmenu "o" do další sekce.
+3. **Spotlight u kurzoru** (jen myš): jemná červená záře za obsahem, která sleduje kurzor.
+4. Běžící pás s logy klientů, postupné odkrývání sekcí a **kontaktní formulář, který se promění v chat** s AI agentem.
 
 Všechny animace respektují `prefers-reduced-motion`.
 
@@ -55,7 +50,7 @@ Všechny animace respektují `prefers-reduced-motion`.
 | Vrstva | Volba | Proč |
 |---|---|---|
 | Frontend | **Next.js 16** (App Router), React 19, TypeScript, čisté CSS | Web i API v jednom projektu a jednom nasazení. Bez Tailwindu, protože typografický styl potřeboval jemné ladění. |
-| Animace | **GSAP 3** + ScrollTrigger, `@gsap/react` | Standard pro scrollem řízené animace (připnutí sekce, scrub, vodorovný scroll). `gsap.matchMedia` vypne animace při `prefers-reduced-motion` a efekty kurzoru na dotykových zařízeních. Od verze 3.13 je GSAP včetně pluginů zdarma. |
+| Animace | **GSAP 3** + ScrollTrigger, `@gsap/react` | Standard pro scrollem řízené animace (připnutí sekce, scrub). `gsap.matchMedia` vypne animace při `prefers-reduced-motion` a efekty kurzoru na dotykových zařízeních. Od verze 3.13 je GSAP včetně pluginů zdarma. |
 | Hosting | **Vercel** | Nasazení z gitu, serverless funkce pro API, `after()` pro práci po odeslání odpovědi. |
 | LLM | **Google Gemini** (`gemini-3.5-flash`) přes **AI SDK 7** (`@ai-sdk/google`) | Gemini byl požadavek. Flash je rychlý a levný, na zákaznický chat stačí. AI SDK dává typovaný strukturovaný výstup a model jde vyměnit jedním řádkem. |
 | Persistence | **Neon Postgres** (Vercel Marketplace) | Viz níže. Serverless Postgres zdarma, HTTP driver funguje bez poolu připojení. |
@@ -269,8 +264,7 @@ app/
   api/contact/route.ts     formulář → nová konverzace
   api/chat/[id]/route.ts   GET polling, POST další zpráva
   api/telegram/route.ts    webhook z Telegramu
-components/                GeoScrolly, QueryToCitation, CitationNet, StatCounter,
-                           HorizontalSteps, CursorFx, ContactChat, ClientLogos, Reveal
+components/                AiDemo, GeoScrolly, CursorFx, ContactChat, ClientLogos, Reveal
 lib/
   agent.ts                 prompt + volání Gemini (strukturovaný výstup)
   flow.ts                  orchestrace návštěvník ↔ agent ↔ majitel
