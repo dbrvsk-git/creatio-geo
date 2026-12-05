@@ -263,16 +263,19 @@ export default function Home() {
         {/* ZDARMA */}
         <section className="free wrap" aria-label="První konzultace zdarma">
           <Reveal>
-            {/* rozmístění jako "oh, and it's for free" z předlohy: slova natěsno, schodovitě */}
-            <p className="mega free-text">
-              <span className="f-line f-l1 red">
-                <span className="f-raise">jo, a</span> první
-              </span>
-              <span className="f-line f-l2">konzultace</span>
-              <span className="f-line f-l3">
-                je<span className="tiny">úplně</span>zdarma
-              </span>
-            </p>
+            {/* typografický shluk jako "oh, and it's for free" z předlohy:
+                slova natěsno, různé velikosti, "konzultace" svisle. Pozice v cqw, škáluje se s šířkou. */}
+            <div className="free-box">
+              <p className="mega free-comp" aria-label="Jo, a první konzultace je úplně zdarma.">
+                <span aria-hidden="true" className="fw fw-konz">konzultace</span>
+                <span aria-hidden="true" className="fw fw-jo red">jo,</span>
+                <span aria-hidden="true" className="fw fw-a red">a</span>
+                <span aria-hidden="true" className="fw fw-prvni red">první</span>
+                <span aria-hidden="true" className="fw fw-je">je</span>
+                <span aria-hidden="true" className="fw fw-uplne red">úplně</span>
+                <span aria-hidden="true" className="fw fw-zdarma">zdarma</span>
+              </p>
+            </div>
           </Reveal>
         </section>
 
