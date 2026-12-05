@@ -263,17 +263,17 @@ export default function Home() {
         {/* ZDARMA */}
         <section className="free wrap" aria-label="První konzultace zdarma">
           <Reveal>
-            {/* typografický shluk jako "oh, and it's for free" z předlohy:
-                slova natěsno, různé velikosti, "konzultace" svisle. Pozice v cqw, škáluje se s šířkou. */}
+            {/* typografický shluk jako "oh, and it's for free" z předlohy: slova natěsno,
+                různé velikosti, lehké překryvy dotahů. Střídání barev drží čitelnost.
+                Pozice v cqw, takže se kompozice škáluje s šířkou. */}
             <div className="free-box">
               <p className="mega free-comp" aria-label="Jo, a první konzultace je úplně zdarma.">
-                <span aria-hidden="true" className="fw fw-konz">konzultace</span>
                 <span aria-hidden="true" className="fw fw-jo red">jo,</span>
-                <span aria-hidden="true" className="fw fw-a red">a</span>
-                <span aria-hidden="true" className="fw fw-prvni red">první</span>
+                <span aria-hidden="true" className="fw fw-aprvni red">a první</span>
+                <span aria-hidden="true" className="fw fw-konz">konzultace</span>
                 <span aria-hidden="true" className="fw fw-je">je</span>
-                <span aria-hidden="true" className="fw fw-uplne red">úplně</span>
-                <span aria-hidden="true" className="fw fw-zdarma">zdarma</span>
+                <span aria-hidden="true" className="fw fw-uplne">úplně</span>
+                <span aria-hidden="true" className="fw fw-zdarma red">zdarma</span>
               </p>
             </div>
           </Reveal>

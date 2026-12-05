@@ -202,20 +202,16 @@ a { color: inherit; }
 .free { padding-top: clamp(80px, 12vw, 180px); }
 /* Typografický shluk jako "oh, and it's for free": každé slovo má pevnou pozici a velikost
    v cqw (procenta šířky kontejneru), takže kompozice vypadá stejně na mobilu i desktopu.
-   Slova se zaklesávají do sebe, ale písmena se nepřekrývají. */
+   Dotahy se smí lehce překrývat, střídání barev drží text čitelný. */
 .free-box { container-type: inline-size; max-width: 1100px; }
-.free-comp { position: relative; height: 38.5cqw; margin: 0; }
+.free-comp { position: relative; height: 46cqw; margin: 0; }
 .fw { position: absolute; display: block; white-space: nowrap; line-height: 0.74; }
-.fw-konz {
-  font-size: 7.6cqw; left: 0; top: 0;
-  writing-mode: vertical-rl; transform: rotate(180deg);
-}
-.fw-jo { font-size: 24cqw; left: 7cqw; top: 0; }
-.fw-a { font-size: 18cqw; left: 37cqw; top: 8.8cqw; }
-.fw-prvni { font-size: 18cqw; left: 48.5cqw; top: 8.8cqw; }
-.fw-je { font-size: 15cqw; left: 16cqw; top: 20cqw; }
-.fw-uplne { font-size: 4.2cqw; left: 35.5cqw; top: 28.6cqw; letter-spacing: 0; }
-.fw-zdarma { font-size: 14.5cqw; left: 48cqw; top: 24.3cqw; }
+.fw-jo { font-size: 22cqw; left: 0; top: 0; }
+.fw-aprvni { font-size: 16cqw; left: 28cqw; top: 8.2cqw; }
+.fw-konz { font-size: 18.5cqw; left: 3cqw; top: 17.9cqw; }
+.fw-je { font-size: 14cqw; left: 8cqw; top: 30.4cqw; }
+.fw-uplne { font-size: 4cqw; left: 21cqw; top: 35.1cqw; letter-spacing: 0; color: var(--cream); }
+.fw-zdarma { font-size: 18cqw; left: 33cqw; top: 30.8cqw; }
 
 /* ---------- kontakt + chat ---------- */
 .contact { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(24px, 4vw, 64px); padding-top: clamp(24px, 3vw, 40px); }
