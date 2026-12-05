@@ -1,0 +1,14 @@
+# zmínka.
+
+> Fiktivní česká GEO agentura (vstupní úkol). Pomáhá firmám, aby je AI asistenti (ChatGPT, Perplexity, Gemini, Google AI Overviews) zmiňovali a citovali ve svých odpovědích.
+
+## Služby
+- Rentgen: AI audit viditelnosti, 14 900 Kč jednorázově, 2 týdny.
+- Rozjezd: oprava základů a citovatelný obsah, od 29 900 Kč měsíčně, 3 měsíce.
+- Parťák: průběžný monitoring, obsah a zmínky, od 19 900 Kč měsíčně.
+
+## Co je GEO
+Generative Engine Optimization je optimalizace obsahu a značky pro generativní AI. Nenahrazuje SEO, staví na něm. Měří se podíl dotazů, ve kterých AI firmu zmíní, a které stránky cituje.
+
+## Kontakt
+Formulář na hlavní stránce, odpovídá AI asistentka a tým.

@@ -1,0 +1,183 @@
+// Orchestrace: návštěvník <-> agent <-> majitel v Telegramu.
+import { runAgent } from './agent';
+import {
+  addMessage,
+  conversationByShortId,
+  conversationForTelegramMessage,
+  getConversation,
+  getMessages,
+  linkTelegramMessage,
+  updateConversation,
+  type Conversation,
+} from './db';
+import { escapeHtml, sendToOwnerGroup, type TelegramUpdate } from './telegram';
+
+const FALLBACK_REPLY =
+  'Děkuju za zprávu! Teď se mi technicky nedaří odpovědět, tak jsem ji rovnou předala kolegům. Ozvou se vám tady v chatu.';
+
+const TEMPERATURE_LABEL = { hot: '🔥 horký', warm: '🙂 vlažný', cold: '🧊 studený' } as const;
+
+const shortId = (id: string) => id.slice(0, 6);
+
+function header(c: Conversation) {
+  const who = [c.name, c.company].filter(Boolean).join(', ');
+  return `<b>${escapeHtml(who)}</b> · <code>#${shortId(c.id)}</code>`;
+}
+
+async function notifyOwner(conversationId: string, html: string) {
+  const messageId = await sendToOwnerGroup(html);
+  if (messageId) await linkTelegramMessage(messageId, conversationId);
+  return messageId;
+}
+
+/**
+ * Zpracuje novou zprávu návštěvníka. Vrací odpověď agenta, kterou rovnou ukážeme v chatu
+ * (nebo null, pokud konverzaci převzal člověk). Notifikace do Telegramu se posílá
+ * až po odpovědi návštěvníkovi (volající ji spustí přes `after`).
+ */
+export async function handleVisitorMessage(conversationId: string, text: string, isFirst: boolean) {
+  await addMessage(conversationId, 'visitor', text);
+  const conversation = await getConversation(conversationId);
+  if (!conversation) throw new Error('Konverzace neexistuje');
+
+  // Majitel konverzaci převzal: AI mlčí, zprávu jen přepošleme.
+  if (conversation.status === 'human') {
+    return {
+      reply: null,
+      notify: () =>
+        notifyOwner(
+          conversationId,
+          `💬 ${header(conversation)}\n${escapeHtml(text)}\n\n<i>Konverzaci máte převzatou. Odpovězte na tuto zprávu a text půjde klientovi doslova.</i>`,
+        ),
+    };
+  }
+
+  const history = await getMessages(conversationId);
+  let output;
+  try {
+    output = await runAgent(conversation, history, 'visitor');
+  } catch (err) {
+    console.error('[agent] selhal:', err);
+    const msg = await addMessage(conversationId, 'agent', FALLBACK_REPLY);
+    await updateConversation(conversationId, { status: 'waiting_owner' });
+    return {
+      reply: msg,
+      notify: () =>
+        notifyOwner(
+          conversationId,
+          `⚠️ ${header(conversation)}\nAgent nedokázal odpovědět (chyba modelu). Zpráva klienta:\n\n${escapeHtml(text)}\n\n<i>Odpovězte na tuto zprávu a agent to klientovi předá.</i>`,
+        ),
+    };
+  }
+
+  const msg = await addMessage(conversationId, 'agent', output.reply);
+  if (output.needsOwner && output.ownerQuestion) {
+    await addMessage(conversationId, 'agent_question', output.ownerQuestion);
+  }
+  await updateConversation(conversationId, {
+    status: output.needsOwner ? 'waiting_owner' : 'agent',
+    lead_summary: output.summary,
+    lead_temperature: output.leadTemperature,
+  });
+
+  const temp = TEMPERATURE_LABEL[output.leadTemperature];
+  const intro = isFirst
+    ? `🆕 <b>Nová poptávka</b> ${temp}\n${header(conversation)}\n${escapeHtml(conversation.email)}${conversation.website ? ' · ' + escapeHtml(conversation.website) : ''}`
+    : `💬 ${header(conversation)} ${temp}`;
+
+  const body = output.needsOwner
+    ? `${intro}\n\n<b>Klient:</b> ${escapeHtml(text)}\n\n❓ <b>Potřebuji vaši radu:</b> ${escapeHtml(output.ownerQuestion ?? '')}\n<i>Klientovi jsem napsala, že to ověřím.</i>\n\n↩️ Odpovězte na tuto zprávu, já to klientovi předám.`
+    : `${intro}\n\n<b>Klient:</b> ${escapeHtml(text)}\n<b>Agent:</b> ${escapeHtml(output.reply)}\n\n<i>${escapeHtml(output.summary)}</i>`;
+
+  return { reply: msg, notify: () => notifyOwner(conversationId, body) };
+}
+
+const HELP = `<b>Jak se mnou mluvit</b> (vždy jako odpověď/reply na zprávu o konkrétní konverzaci):
+• obyčejný text = pokyn pro agenta, ten ho vlastními slovy předá klientovi
+• <code>!text</code> = pošle se klientovi doslova, za tým
+• <code>/prevzit</code> = AI v konverzaci zmlkne, odpovídáte jen vy
+• <code>/agent</code> = vrátí konverzaci AI
+• <code>/stav</code> = shrnutí konverzace
+Místo reply můžete začít zprávu kódem vlákna, např. <code>#a1b2c3 text</code>.`;
+
+/** Zpracuje zprávu z Telegram skupiny majitele. */
+export async function handleOwnerUpdate(update: TelegramUpdate) {
+  const msg = update.message;
+  if (!msg?.text || msg.from?.is_bot) return;
+  if (String(msg.chat.id) !== process.env.TELEGRAM_CHAT_ID) return;
+
+  let text = msg.text.trim();
+  if (/^\/(start|help|pomoc)(@\w+)?$/i.test(text)) {
+    await sendToOwnerGroup(HELP, msg.message_id);
+    return;
+  }
+
+  // Ke které konverzaci zpráva patří: reply na zprávu bota, nebo kód #abc123 na začátku.
+  let conversationId: string | null = null;
+  if (msg.reply_to_message) {
+    conversationId = await conversationForTelegramMessage(msg.reply_to_message.message_id);
+  }
+  const codeMatch = text.match(/^#([0-9a-f]{6})\s*/i);
+  if (!conversationId && codeMatch) {
+    conversationId = await conversationByShortId(codeMatch[1].toLowerCase());
+  }
+  if (codeMatch) text = text.slice(codeMatch[0].length).trim();
+  if (!conversationId) return; // běžný hovor ve skupině, ignorujeme
+
+  const conversation = await getConversation(conversationId);
+  if (!conversation) return;
+  const command = text.replace(/@\w+$/, '').toLowerCase();
+  const ack = async (html: string) => {
+    const id = await sendToOwnerGroup(html, msg.message_id);
+    if (id) await linkTelegramMessage(id, conversationId!);
+  };
+
+  if (command === '/prevzit') {
+    await updateConversation(conversationId, { status: 'human' });
+    await ack(`✋ ${header(conversation)} je vaše. AI mlčí, odpovídejte na moje zprávy.`);
+    return;
+  }
+  if (command === '/agent') {
+    await updateConversation(conversationId, { status: 'agent' });
+    await ack(`🤖 ${header(conversation)} zase vede agent.`);
+    return;
+  }
+  if (command === '/stav') {
+    const all = await getMessages(conversationId);
+    const visible = all.filter((m) => m.role === 'visitor' || m.role === 'agent' || m.role === 'owner');
+    const last = visible
+      .slice(-6)
+      .map((m) => `<b>${m.role === 'visitor' ? 'Klient' : m.role === 'agent' ? 'Agent' : 'Tým'}:</b> ${escapeHtml(m.content.slice(0, 300))}`)
+      .join('\n');
+    await ack(
+      `📋 ${header(conversation)}\nStav: ${conversation.status}\n${escapeHtml(conversation.lead_summary ?? '')}\n\n${last}`,
+    );
+    return;
+  }
+
+  // Doslovná odpověď (prefix "!" nebo převzatá konverzace).
+  if (text.startsWith('!') || conversation.status === 'human') {
+    const content = text.replace(/^!\s*/, '');
+    if (!content) return;
+    await addMessage(conversationId, 'owner', content);
+    await ack(`✅ Odesláno klientovi doslova.`);
+    return;
+  }
+
+  // Jinak je to pokyn pro agenta.
+  await addMessage(conversationId, 'owner_note', text);
+  const history = await getMessages(conversationId);
+  try {
+    const output = await runAgent(conversation, history, 'owner_instruction');
+    await addMessage(conversationId, 'agent', output.reply);
+    await updateConversation(conversationId, {
+      status: 'agent',
+      lead_summary: output.summary,
+      lead_temperature: output.leadTemperature,
+    });
+    await ack(`✅ Předáno klientovi:\n<i>${escapeHtml(output.reply)}</i>`);
+  } catch (err) {
+    console.error('[agent] pokyn majitele selhal:', err);
+    await ack(`⚠️ Agent teď nedokázal odpovědět. Pošlete text doslova s vykřičníkem: <code>!vaše odpověď</code>`);
+  }
+}
