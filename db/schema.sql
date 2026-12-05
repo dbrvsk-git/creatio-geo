@@ -1,4 +1,4 @@
--- zmínka. - schéma pro persistenci konverzací agenta
+-- CREATIO - schéma pro persistenci konverzací agenta
 -- Spuštění: npm run db:migrate
 
 create table if not exists conversations (

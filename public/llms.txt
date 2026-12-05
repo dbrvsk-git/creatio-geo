@@ -1,4 +1,4 @@
-# zmínka.
+# CREATIO
 
 > Fiktivní česká GEO agentura (vstupní úkol). Pomáhá firmám, aby je AI asistenti (ChatGPT, Perplexity, Gemini, Google AI Overviews) zmiňovali a citovali ve svých odpovědích.
 

@@ -1,8 +1,8 @@
-// Jediný zdroj pravdy o (fiktivní) agentuře zmínka.
+// Jediný zdroj pravdy o (fiktivní) agentuře CREATIO
 // Čte z něj landing page i AI agent, takže agent nikdy neřekne jinou cenu, než jaká je na webu.
 
 export const AGENCY = {
-  name: 'zmínka.',
+  name: 'CREATIO',
   claim: 'GEO agentura, která vás dostane do odpovědí AI.',
   tone: 'přátelský parťák, tyká se jen když klient tyká první, jinak vyká',
   responseTime: 'do jednoho pracovního dne odpoví člověk z týmu',

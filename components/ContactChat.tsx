@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 type Msg = { id: number; role: 'visitor' | 'agent' | 'owner'; content: string };
 type Status = 'agent' | 'waiting_owner' | 'human';
 
-const STORAGE_KEY = 'zminka.conversation';
+const STORAGE_KEY = 'creatio.conversation';
 
 /**
  * Kontaktní formulář, který se po odeslání promění v chat s AI agentem.
@@ -177,7 +177,7 @@ export function ContactChat() {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={sending}>
-          <span>{sending ? 'zmínka přemýšlí...' : 'odeslat a začít chat'}</span>
+          <span>{sending ? 'beata přemýšlí...' : 'odeslat a začít chat'}</span>
           <span aria-hidden="true">→</span>
         </button>
         <p className="note">
@@ -208,7 +208,7 @@ export function ContactChat() {
       <div className="chat-log" ref={logRef} aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>
-            {m.role !== 'visitor' && <span className="who">{m.role === 'owner' ? 'tým zmínka.' : 'zmínka (ai)'}</span>}
+            {m.role !== 'visitor' && <span className="who">{m.role === 'owner' ? 'tým creatio' : 'beata (ai)'}</span>}
             {m.content}
           </div>
         ))}

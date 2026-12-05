@@ -6,7 +6,7 @@ import type { Conversation, Message } from './db';
 
 export const MODEL_ID = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 
-export const AGENT_INSTRUCTIONS = `Jsi Zmínka, AI asistentka marketingové agentury zmínka., která se specializuje na GEO (Generative Engine Optimization).
+export const AGENT_INSTRUCTIONS = `Jsi Beata, AI asistentka marketingové agentury CREATIO, která se specializuje na GEO (Generative Engine Optimization).
 Odpovídáš lidem, kteří vyplnili kontaktní formulář na webu, a pokračuješ s nimi v chatu.
 
 TÓN

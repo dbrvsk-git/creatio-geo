@@ -1,11 +1,11 @@
-# zmínka. | GEO landing page s AI agentem
+# CREATIO | GEO landing page s AI agentem
 
 Vstupní úkol na pozici **Junior Web & AI Developer** (ON BOARD & Montei).
 
 | | |
 |---|---|
-| **Web** | https://zminka-geo.vercel.app |
-| **Repozitář** | https://github.com/dbrvsk-git/zminka-geo |
+| **Web** | https://creatio-geo.vercel.app |
+| **Repozitář** | https://github.com/dbrvsk-git/creatio-geo |
 | **Notifikace** | Telegram skupina s botem @PavDoub_bot |
 | **Konverzace s AI** | [`docs/ai-konverzace/`](docs/ai-konverzace/) |
 
@@ -29,7 +29,7 @@ Z toho vznikly tři balíčky (Rentgen, Rozjezd, Parťák) a čtyři kroky "jak 
 
 ### Pro koho a jaký tón
 
-- **Značka:** fiktivní agentura **zmínka.**, protože GEO je přesně o tom, aby vás AI zmínila.
+- **Značka:** fiktivní agentura **CREATIO** s AI asistentkou **Beatou**, která odpovídá za formulářem.
 - **Cílovka:** malé a střední české firmy, u kterých si zákazník před nákupem dělá průzkum (služby a B2B, e-shopy s poradenstvím, lokální firmy).
 - **Tón:** přátelský, klient je parťák. Bez žargonu a bez slibů typu "budete v ChatGPT první".
 - **Vizuál:** podle zadání vychází z [hourly-app.com](https://hourly-app.com/): černé pozadí, červená `#d0021b` a krémová `#eee3c1`, obří grotesk malými písmeny (Inter Tight), tenké linky a velká čísla kroků.
@@ -164,7 +164,7 @@ Agentura, která prodává GEO, by ho měla mít i na svém webu, proto:
 Celý je v [`lib/agent.ts`](lib/agent.ts) (`AGENT_INSTRUCTIONS`). Klíčové části:
 
 ```text
-Jsi Zmínka, AI asistentka marketingové agentury zmínka., která se specializuje na GEO.
+Jsi Beata, AI asistentka marketingové agentury CREATIO, která se specializuje na GEO.
 Odpovídáš lidem, kteří vyplnili kontaktní formulář na webu, a pokračuješ s nimi v chatu.
 
 TÓN

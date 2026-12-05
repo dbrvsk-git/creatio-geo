@@ -1,10 +1,9 @@
 import { AiDemo } from '@/components/AiDemo';
+import { ClientLogos } from '@/components/ClientLogos';
 import { ContactChat } from '@/components/ContactChat';
 import { Reveal } from '@/components/Reveal';
 import { ScrollLetters } from '@/components/ScrollLetters';
 import { PACKAGES } from '@/lib/knowledge';
-
-const ENGINES = ['chatgpt', 'perplexity', 'gemini', 'google ai overviews', 'copilot', 'claude', 'ai mode'];
 
 const COMPARE = [
   ['cíl', 'být nahoře v seznamu odkazů', 'být zmíněn a citován v odpovědi'],
@@ -38,7 +37,7 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'ProfessionalService',
-      name: 'zmínka.',
+      name: 'CREATIO',
       description: 'Fiktivní GEO agentura (vstupní úkol). Generative Engine Optimization pro české firmy.',
       areaServed: 'CZ',
       knowsAbout: ['Generative Engine Optimization', 'GEO', 'AI search', 'SEO'],
@@ -89,7 +88,7 @@ export default function Home() {
       <header className="top">
         <div className="wrap">
           <a href="#" className="logo">
-            zmínka<span>.</span>
+            creatio<span>.</span>
           </a>
           <nav className="nav" aria-label="Hlavní">
             <a href="#co-je-geo">co je geo</a>
@@ -107,7 +106,7 @@ export default function Home() {
         <section className="hero wrap">
           <p className="hero-kicker mega">ať vás ai doporučuje</p>
           <h1 className="mega hero-word">
-            zmínka<span className="dot">.</span>
+            creatio<span className="dot">.</span>
           </h1>
           <div className="cols4">
             <p>lidi se už neptají jen googlu. ptají se chatgpt nebo gemini, koho si mají vybrat.</p>
@@ -117,13 +116,7 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="engines" aria-label="AI vyhledávače, kde pracujeme na vaší viditelnosti">
-          <div className="engines-track">
-            {[...ENGINES, ...ENGINES].map((e, i) => (
-              <span key={i}>{e}</span>
-            ))}
-          </div>
-        </div>
+        <ClientLogos />
 
         {/* DEMO */}
         <section className="section wrap" aria-label="Ukázka odpovědi AI">
@@ -270,13 +263,15 @@ export default function Home() {
         {/* ZDARMA */}
         <section className="free wrap" aria-label="První konzultace zdarma">
           <Reveal>
-            <p className="mega">
-              <span className="red">jo, a první</span>
-              <br />
-              <span className="indent">call je</span>
-              <span className="tiny">úplně</span>
-              <br />
-              zdarma
+            {/* rozmístění jako "oh, and it's for free" z předlohy: slova natěsno, schodovitě */}
+            <p className="mega free-text">
+              <span className="f-line f-l1 red">
+                <span className="f-raise">jo, a</span> první
+              </span>
+              <span className="f-line f-l2">konzultace</span>
+              <span className="f-line f-l3">
+                je<span className="tiny">úplně</span>zdarma
+              </span>
             </p>
           </Reveal>
         </section>
@@ -306,7 +301,7 @@ export default function Home() {
       <footer className="footer wrap">
         <div className="credits">
           <div>
-            <b>zmínka.</b>fiktivní geo agentura
+            <b>CREATIO</b>fiktivní geo agentura
           </div>
           <div>
             <b>pavel doubravský</b>návrh, kód, texty
@@ -319,10 +314,6 @@ export default function Home() {
           <span>chci vědět, co o mně ví ai</span>
           <span aria-hidden="true">→</span>
         </a>
-        <p className="disclaimer">
-          Vstupní úkol na pozici Junior Web &amp; AI Developer. Agentura, ceny i firmy v ukázce jsou smyšlené.
-          Vizuální styl inspirovaný hourly-app.com.
-        </p>
       </footer>
     </>
   );

@@ -9,15 +9,15 @@ const font = Inter_Tight({
   weight: ['500', '700', '800'],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://zminka-geo.vercel.app';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://creatio-geo.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'zmínka. | GEO agentura: ať vás AI doporučuje',
+  title: 'CREATIO | GEO agentura: ať vás AI doporučuje',
   description:
     'GEO (Generative Engine Optimization) pro české firmy. Zjistíme, co o vás ví ChatGPT, Perplexity a Gemini, a postaráme se, aby vás začaly zmiňovat a citovat.',
   openGraph: {
-    title: 'zmínka. | GEO agentura',
+    title: 'CREATIO | GEO agentura',
     description: 'Ať vás AI doporučuje. GEO pro české firmy, bez žargonu.',
     locale: 'cs_CZ',
     type: 'website',

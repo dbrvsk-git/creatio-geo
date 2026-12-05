@@ -28,7 +28,7 @@ if (cmd === 'chats') {
   if (!chats.size) console.log('Žádné zprávy. Přidej bota do skupiny a napiš do ní cokoli.');
   for (const [id, label] of chats) console.log(id, label);
 } else if (cmd === 'webhook') {
-  if (!arg) throw new Error('Zadej URL webu, např. https://zminka-geo.vercel.app');
+  if (!arg) throw new Error('Zadej URL webu, např. https://creatio-geo.vercel.app');
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
   if (!secret) throw new Error('Chybí TELEGRAM_WEBHOOK_SECRET');
   const res = await api('setWebhook', {
