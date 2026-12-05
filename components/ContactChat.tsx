@@ -18,6 +18,9 @@ export function ContactChat() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  // optimisticky zobrazená zpráva návštěvníka, než ji potvrdí server. Drží se zvlášť,
+  // aby její dočasné ID nikdy nepřepsalo lastId (jinak by polling přestal dotahovat nové zprávy).
+  const [pending, setPending] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const lastId = useRef(0);
 
@@ -26,7 +29,7 @@ export function ContactChat() {
     setMessages((prev) => {
       const known = new Set(prev.map((m) => m.id));
       const next = [...prev, ...incoming.filter((m) => !known.has(m.id))].sort((a, b) => a.id - b.id);
-      lastId.current = next.at(-1)?.id ?? lastId.current;
+      lastId.current = Math.max(lastId.current, next.at(-1)?.id ?? 0);
       return next;
     });
   }, []);
@@ -63,7 +66,7 @@ export function ContactChat() {
     return () => clearInterval(t);
   }, [conversationId, status, poll]);
 
-  // plovoucí tlačítko "zeptejte se beaty" vyvolá událost "creatio:focus-chat": dáme kurzor do formuláře / chatu
+  // plovoucí tlačítko "zeptejte se Beaty" vyvolá událost "creatio:focus-chat": dáme kurzor do formuláře / chatu
   useEffect(() => {
     const onFocus = () => {
       const target = conversationId
@@ -79,7 +82,7 @@ export function ContactChat() {
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, sending]);
+  }, [messages, pending, sending]);
 
   async function submitForm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -113,9 +116,7 @@ export function ContactChat() {
     if (!text || !conversationId || sending) return;
     setDraft('');
     setError(null);
-    // optimistické zobrazení
-    const tempId = Number.MAX_SAFE_INTEGER - Date.now();
-    setMessages((m) => [...m, { id: tempId, role: 'visitor', content: text }]);
+    setPending(text);
     setSending(true);
     try {
       const res = await fetch(`/api/chat/${conversationId}`, {
@@ -125,13 +126,12 @@ export function ContactChat() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Zprávu se nepodařilo odeslat.');
-      setMessages((m) => m.filter((x) => x.id !== tempId));
       await poll();
     } catch (err) {
-      setMessages((m) => m.filter((x) => x.id !== tempId));
       setDraft(text);
       setError(err instanceof Error ? err.message : 'Zprávu se nepodařilo odeslat.');
     } finally {
+      setPending(null);
       setSending(false);
     }
   }
@@ -147,6 +147,7 @@ export function ContactChat() {
     localStorage.removeItem(STORAGE_KEY);
     setConversationId(null);
     setMessages([]);
+    setPending(null);
     setStatus('agent');
     lastId.current = 0;
   }
@@ -191,7 +192,13 @@ export function ContactChat() {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={sending}>
-          <span>{sending ? 'beata přemýšlí...' : 'odeslat a začít chat'}</span>
+          <span>{sending ? (
+              <>
+                <span className="nm">Beata</span> přemýšlí...
+              </>
+            ) : (
+              'odeslat a začít chat'
+            )}</span>
           <span aria-hidden="true">→</span>
         </button>
         <p className="note">
@@ -222,10 +229,11 @@ export function ContactChat() {
       <div className="chat-log" ref={logRef} aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>
-            {m.role !== 'visitor' && <span className="who">{m.role === 'owner' ? 'tým creatio' : 'beata (ai)'}</span>}
+            {m.role !== 'visitor' && <span className="who">{m.role === 'owner' ? 'tým creatio' : <><span className="nm">Beata</span> (ai)</>}</span>}
             {m.content}
           </div>
         ))}
+        {pending && <div className="bubble visitor">{pending}</div>}
         {sending && (
           <div className="typing" aria-label="Píše odpověď">
             <i />

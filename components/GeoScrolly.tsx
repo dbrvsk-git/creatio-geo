@@ -51,8 +51,9 @@ export function GeoScrolly() {
           // 2) rozbalení slov
           .fromTo(
             rests,
-            { clipPath: 'inset(0 100% 0 0)', xPercent: -6 },
-            { clipPath: 'inset(0 0% 0 0)', xPercent: 0, duration: 1, stagger: 0.25, ease: 'power3.out' },
+            // ořez přesahuje box nahoru, dolů i doprava, aby se neusekly dotahy (g) ani poslední písmeno
+            { clipPath: 'inset(-0.4em 100% -0.5em 0%)', xPercent: -6 },
+            { clipPath: 'inset(-0.4em -15% -0.5em 0%)', xPercent: 0, duration: 1, stagger: 0.25, ease: 'power3.out' },
             '+=0.2',
           )
           .from('.gs-caption', { opacity: 0, y: 30, duration: 0.5 }, '<0.5')

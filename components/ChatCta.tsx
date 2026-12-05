@@ -39,7 +39,9 @@ export function ChatCta() {
   return (
     <a className={`chat-cta${visible ? ' on' : ''}`} href="#kontakt" onClick={onClick} aria-hidden={!visible} tabIndex={visible ? 0 : -1}>
       <span className="chat-cta-dot" aria-hidden="true" />
-      <span>zeptejte se beaty</span>
+      <span>
+        zeptejte se <span className="nm">Beaty</span>
+      </span>
       <span aria-hidden="true">→</span>
     </a>
   );
