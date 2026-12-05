@@ -39,7 +39,9 @@ Z toho vznikly tři balíčky (Audit, Implementace, Správa) a čtyři kroky "ja
 1. **Simulace odpovědi AI "bez GEO / s GEO".** Otázka se napíše sama, AI odpoví a přepínač ukáže rozdíl: bez GEO vaše firma v odpovědi chybí, s GEO je první a citovaná. Sama se přepíná, dokud na ni uživatel neklikne.
 2. **Scrollytelling "GEO" v GSAP** (ScrollTrigger, připnutá sekce řízená scrollem). Rozházená písmena g e o se složí, rozbalí do "generative engine optimization" a pak scroll proletí dírou v písmenu "o" do další sekce.
 3. **Spotlight u kurzoru** (jen myš): jemná červená záře za obsahem, která sleduje kurzor.
-4. Běžící pás s logy klientů, postupné odkrývání sekcí a **kontaktní formulář, který se promění v chat** s AI agentem.
+4. **Čítač 40 %**, který se při prvním doscrollování načte od nuly, a **kroky "jak na to"**, které při scrollu přilétají střídavě ze stran.
+5. **Plovoucí tlačítko "zeptejte se beaty"**, které se ukáže po úvodu, vede rovnou do chatu a schová se, když je kontakt na obrazovce.
+6. Běžící pás s logy klientů, postupné odkrývání sekcí a **kontaktní formulář, který se promění v chat** s AI agentem.
 
 Všechny animace respektují `prefers-reduced-motion`.
 
@@ -264,7 +266,8 @@ app/
   api/contact/route.ts     formulář → nová konverzace
   api/chat/[id]/route.ts   GET polling, POST další zpráva
   api/telegram/route.ts    webhook z Telegramu
-components/                AiDemo, GeoScrolly, CursorFx, ContactChat, ClientLogos, Reveal
+components/                AiDemo, GeoScrolly, StepsFly, CountUp, CursorFx, ChatCta,
+                           ContactChat, ClientLogos, Reveal
 lib/
   agent.ts                 prompt + volání Gemini (strukturovaný výstup)
   flow.ts                  orchestrace návštěvník ↔ agent ↔ majitel

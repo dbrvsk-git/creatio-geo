@@ -1,5 +1,6 @@
 import { AiDemo } from '@/components/AiDemo';
-import { AskLink } from '@/components/AskLink';
+import { ChatCta } from '@/components/ChatCta';
+import { CountUp } from '@/components/CountUp';
 import { ClientLogos } from '@/components/ClientLogos';
 import { ContactChat } from '@/components/ContactChat';
 import { CursorFx } from '@/components/CursorFx';
@@ -105,6 +106,7 @@ export default function Home() {
       </header>
 
       <CursorFx />
+      <ChatCta />
 
       <main>
         {/* HERO */}
@@ -174,9 +176,9 @@ export default function Home() {
         </section>
 
         {/* STATISTIKA */}
-        <section className="section wrap">
+        <section className="section stat-section wrap">
           <Reveal className="stat">
-            <p className="mega stat-num">40 %</p>
+            <CountUp value={40} className="mega stat-num" />
             <p className="lead">
               až o tolik může vzrůst viditelnost obsahu v odpovědích ai, když doplníte citace, čísla a zdroje.
               <small>
@@ -264,7 +266,8 @@ export default function Home() {
             <div className="free-box">
               <p className="mega free-comp" aria-label="Jo, a první konzultace je úplně zdarma.">
                 <span aria-hidden="true" className="fw fw-jo red">jo,</span>
-                <span aria-hidden="true" className="fw fw-aprvni red">a první</span>
+                <span aria-hidden="true" className="fw fw-a red">a</span>
+            <span aria-hidden="true" className="fw fw-prvni red">první</span>
                 <span aria-hidden="true" className="fw fw-konz">konzultace</span>
                 <span aria-hidden="true" className="fw fw-je">je</span>
                 <span aria-hidden="true" className="fw fw-uplne">úplně</span>
@@ -302,10 +305,6 @@ export default function Home() {
             <b>CREATIO</b>fiktivní geo agentura
           </div>
         </div>
-        <AskLink className="footer-cta" text="Chci vědět, co o nás ví AI.">
-          <span>chci vědět, co o mně ví ai</span>
-          <span aria-hidden="true">→</span>
-        </AskLink>
       </footer>
     </>
   );

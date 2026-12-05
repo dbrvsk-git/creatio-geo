@@ -77,7 +77,9 @@ export function GeoScrolly() {
               ease: 'power3.in',
             },
             '<0.2',
-          );
+          )
+          // na konci se "o" rozplyne, aby nezůstalo viset nad další sekcí
+          .to(o, { opacity: 0, duration: 0.5, ease: 'power1.in' }, '-=0.5');
       });
       return () => mm.revert();
     },
