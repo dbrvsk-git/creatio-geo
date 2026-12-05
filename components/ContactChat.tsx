@@ -63,6 +63,24 @@ export function ContactChat() {
     return () => clearInterval(t);
   }, [conversationId, status, poll]);
 
+  // odkazy jinde na stránce (např. v patičce) můžou předvyplnit dotaz: vyvolají událost "creatio:ask"
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (conversationId) {
+        setDraft(text);
+        requestAnimationFrame(() => document.getElementById('draft')?.focus({ preventScroll: true }));
+        return;
+      }
+      const msg = document.getElementById('message') as HTMLTextAreaElement | null;
+      if (msg && !msg.value.trim()) msg.value = text;
+      const name = document.getElementById('name') as HTMLInputElement | null;
+      (name && !name.value ? name : msg)?.focus({ preventScroll: true });
+    };
+    window.addEventListener('creatio:ask', onAsk);
+    return () => window.removeEventListener('creatio:ask', onAsk);
+  }, [conversationId]);
+
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);

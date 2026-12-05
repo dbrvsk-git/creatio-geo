@@ -1,9 +1,11 @@
 import { AiDemo } from '@/components/AiDemo';
+import { AskLink } from '@/components/AskLink';
 import { ClientLogos } from '@/components/ClientLogos';
 import { ContactChat } from '@/components/ContactChat';
 import { CursorFx } from '@/components/CursorFx';
 import { GeoScrolly } from '@/components/GeoScrolly';
 import { Reveal } from '@/components/Reveal';
+import { StepsFly } from '@/components/StepsFly';
 import { PACKAGES } from '@/lib/knowledge';
 
 const COMPARE = [
@@ -145,7 +147,7 @@ export default function Home() {
               </p>
               <p className="dim">
                 AI asistent nevypisuje deset odkazů. Složí odpověď z pár zdrojů, kterým věří. GEO je práce na
-                tom, aby mezi nimi byla vaše firma, se správnými informacemi.
+                tom, aby mezi nimi byla <strong className="hl">vaše firma</strong>, se správnými informacemi.
               </p>
             </div>
           </div>
@@ -219,17 +221,7 @@ export default function Home() {
               <span className="red">jak</span> na to
             </h2>
           </Reveal>
-          <div className="steps">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} className="step">
-                <span className="mega step-num">{i + 1}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <StepsFly steps={STEPS} />
         </section>
 
         {/* CENÍK */}
@@ -309,17 +301,11 @@ export default function Home() {
           <div>
             <b>CREATIO</b>fiktivní geo agentura
           </div>
-          <div>
-            <b>pavel doubravský</b>návrh, kód, texty
-          </div>
-          <div>
-            <b>gemini + next.js</b>ai agent a web
-          </div>
         </div>
-        <a className="footer-cta" href="#kontakt">
+        <AskLink className="footer-cta" text="Chci vědět, co o nás ví AI.">
           <span>chci vědět, co o mně ví ai</span>
           <span aria-hidden="true">→</span>
-        </a>
+        </AskLink>
       </footer>
     </>
   );

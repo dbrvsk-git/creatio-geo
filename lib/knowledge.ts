@@ -20,7 +20,7 @@ export type Package = {
 export const PACKAGES: Package[] = [
   {
     id: 'audit',
-    name: 'Rentgen',
+    name: 'Audit',
     price: '14 900 Kč jednorázově',
     duration: '2 týdny',
     forWhom: 'Chcete vědět, jestli o vás AI vůbec ví.',
@@ -33,12 +33,12 @@ export const PACKAGES: Package[] = [
   },
   {
     id: 'start',
-    name: 'Rozjezd',
+    name: 'Implementace',
     price: 'od 29 900 Kč měsíčně',
     duration: '3 měsíce',
     forWhom: 'Víte, kde to drhne, a chcete to opravit.',
     includes: [
-      'vše z Rentgenu',
+      'vše z Auditu',
       'sjednocení údajů o firmě na webu, v katalozích a ve schema.org',
       'přepis klíčových stránek do citovatelné podoby: jasné definice, čísla, zdroje',
       'FAQ a srovnávací obsah, který AI ráda cituje',
@@ -47,7 +47,7 @@ export const PACKAGES: Package[] = [
   },
   {
     id: 'partner',
-    name: 'Parťák',
+    name: 'Správa',
     price: 'od 19 900 Kč měsíčně',
     duration: 'průběžně, výpověď kdykoli s měsíční lhůtou',
     forWhom: 'Chcete, aby vás AI zmiňovala dlouhodobě.',

@@ -151,7 +151,8 @@ a { color: inherit; }
 .stat small { display: block; text-transform: none; margin-top: 10px; color: var(--cream-dim); font-weight: 500; }
 
 /* ---------- kroky ---------- */
-.steps { display: grid; gap: 0; margin-top: clamp(24px, 4vw, 48px); }
+.steps { display: grid; gap: 0; margin-top: clamp(24px, 4vw, 48px); overflow-x: clip; }
+.hl { color: var(--cream); font-weight: 800; font-size: 1.3em; letter-spacing: -0.03em; background: var(--red); padding: 0 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .step { display: grid; grid-template-columns: minmax(90px, 1fr) 3fr; gap: clamp(16px, 3vw, 40px); padding: clamp(20px, 3vw, 36px) 0; border-top: 2px solid var(--line); }
 .step-num { color: var(--red); font-size: clamp(4.5rem, 11vw, 10rem); }
 .step h3 { margin: 0 0 0.3em; font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: -0.04em; line-height: 1; text-transform: lowercase; }
@@ -198,7 +199,7 @@ a { color: inherit; }
 .free-comp { position: relative; height: 46cqw; margin: 0; }
 .fw { position: absolute; display: block; white-space: nowrap; line-height: 0.74; }
 .fw-jo { font-size: 22cqw; left: 0; top: 0; }
-.fw-aprvni { font-size: 16cqw; left: 28cqw; top: 8.2cqw; }
+.fw-aprvni { font-size: 16cqw; left: 28cqw; top: 4cqw; }
 .fw-konz { font-size: 18.5cqw; left: 3cqw; top: 17.9cqw; }
 .fw-je { font-size: 14cqw; left: 8cqw; top: 30.4cqw; }
 .fw-uplne { font-size: 4cqw; left: 21cqw; top: 35.1cqw; letter-spacing: 0; color: var(--cream); }
@@ -250,7 +251,7 @@ a { color: inherit; }
 
 /* ---------- patička ---------- */
 .footer { padding-top: clamp(80px, 10vw, 140px); padding-bottom: 40px; }
-.credits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; text-transform: lowercase; }
+.credits { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 20px; text-transform: lowercase; }
 @media (max-width: 700px) { .credits { grid-template-columns: 1fr; } }
 .credits b { display: block; color: var(--red); }
 .footer-cta { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; text-decoration: none; text-transform: lowercase; font-size: 1.2em; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
@@ -263,10 +264,13 @@ a { color: inherit; }
 .gs-stage { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 90px var(--pad) 40px; max-width: var(--max); margin: 0 auto; }
 .gs-rows { display: flex; flex-direction: column; }
 .gs-row { display: flex; align-items: baseline; gap: 0.02em; font-size: min(25vh, 30vw); line-height: 0.86; letter-spacing: -0.06em; font-weight: 800; text-transform: lowercase; }
+/* optické vyrovnání: "g" má dolní dotah, "e" a "o" ne, takže mezery mezi písmeny by byly 0.08em a 0.29em */
+.gs-row:nth-child(2) { margin-top: 0.105em; }
+.gs-row:nth-child(3) { margin-top: -0.105em; }
 .gs-letter { display: inline-block; color: var(--cream); will-change: transform; }
 .gs-row:nth-child(2) .gs-letter { color: var(--red); }
 .gs-rest { display: inline-block; font-size: 0.3em; color: var(--cream-dim); letter-spacing: -0.045em; white-space: nowrap; }
-.gs-caption { margin: clamp(18px, 3vh, 32px) 0 0; font-size: clamp(1.1rem, 2.2vw, 1.8rem); letter-spacing: -0.03em; font-weight: 700; max-width: 30ch; }
+.gs-caption { margin: clamp(18px, 3vh, 32px) 0 0; font-size: min(clamp(1.1rem, 2.2vw, 1.8rem), 3.4vw); letter-spacing: -0.03em; font-weight: 700; white-space: nowrap; }
 .gs-caption b { color: var(--red); }
 
 /* ---------- kurzor: spotlight ---------- */

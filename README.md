@@ -25,7 +25,7 @@ Než jsem začal psát texty, prošel jsem stránky agentur, které GEO už prod
 - **externí zmínky**: AI čerpá z cizích webů (PR, katalogy, recenze, Reddit),
 - **měření**: viditelnost v AI nemá "první pozici", měří se podíl dotazů se zmínkou.
 
-Z toho vznikly tři balíčky (Rentgen, Rozjezd, Parťák) a čtyři kroky "jak na to". Převzal jsem i jednu poctivou myšlenku, kterou ostatní často vynechávají: **kdy GEO smysl nedává** (zakázky jen přes doporučení nebo tendry).
+Z toho vznikly tři balíčky (Audit, Implementace, Správa) a čtyři kroky "jak na to". Převzal jsem i jednu poctivou myšlenku, kterou ostatní často vynechávají: **kdy GEO smysl nedává** (zakázky jen přes doporučení nebo tendry).
 
 ### Pro koho a jaký tón
 
@@ -237,7 +237,7 @@ Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je c
 - **Ochrana proti zneužití:** Vercel BotID nebo rate limit na IP. Teď stačí honeypot a limit zpráv.
 - **Evaluace agenta:** sada testovacích zpráv (cena, sleva, prompt injection, off-topic) a automatická kontrola, že `needsOwner` padá správně.
 - **Mini admin:** přehled konverzací a leadů na webu, ne jen v Telegramu.
-- **Reálný GEO "Rentgen" jako lead magnet:** formulář s URL, který na pozadí položí pár dotazů AI s vyhledáváním a ukáže, jestli firmu zmíní.
+- **Reálný GEO audit jako lead magnet:** formulář s URL, který na pozadí položí pár dotazů AI s vyhledáváním a ukáže, jestli firmu zmíní.
 - **Jinak:** dřív bych napojil Telegram (klíče od uživatele jsou "blocker"), abych mohl testovat celý tok od začátku.
 
 ---
