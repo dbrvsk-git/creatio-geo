@@ -111,6 +111,15 @@ export async function conversationForTelegramMessage(telegramMessageId: number):
   return rows[0]?.conversation_id ?? null;
 }
 
+/** Poslední konverzace, která čeká na majitele (za posledních 24 h). Fallback pro zprávy bez reply. */
+export async function latestWaitingConversation(): Promise<string | null> {
+  const rows = (await sql()`
+    select id from conversations
+    where status = 'waiting_owner' and updated_at > now() - interval '24 hours'
+    order by updated_at desc limit 1`) as { id: string }[];
+  return rows[0]?.id ?? null;
+}
+
 /** Fallback, když majitel neodpoví přes reply, ale napíše kód vlákna, např. #a1b2c3. */
 export async function conversationByShortId(shortId: string): Promise<string | null> {
   const rows = (await sql()`

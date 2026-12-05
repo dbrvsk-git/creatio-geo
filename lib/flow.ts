@@ -3,6 +3,7 @@ import { runAgent } from './agent';
 import {
   addMessage,
   conversationByShortId,
+  latestWaitingConversation,
   conversationForTelegramMessage,
   getConversation,
   getMessages,
@@ -131,16 +132,25 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     conversationId = await conversationByShortId(codeMatch[1].toLowerCase());
   }
   if (codeMatch) text = text.slice(codeMatch[0].length).trim();
+  // Některé klienty reply nepřichytí. Pak bereme poslední konverzaci, která čeká na odpověď majitele.
+  let guessed = false;
+  if (!conversationId && !text.startsWith('/')) {
+    conversationId = await latestWaitingConversation();
+    guessed = Boolean(conversationId);
+  }
   if (!conversationId) {
     console.log('[telegram] zprávu nelze spárovat s konverzací (není reply na bota ani #kód)');
-    return; // běžný hovor ve skupině, ignorujeme
+    return; // běžný hovor ve skupině a nic nečeká, ignorujeme
   }
 
   const conversation = await getConversation(conversationId);
   if (!conversation) return;
   const command = text.replace(/@\w+$/, '').toLowerCase();
   const ack = async (html: string) => {
-    const id = await sendToOwnerGroup(html, msg.message_id);
+    const note = guessed
+      ? `\n\n<i>Zpráva nebyla odpověď (reply), přiřadila jsem ji k poslední čekající konverzaci ${header(conversation)}.</i>`
+      : '';
+    const id = await sendToOwnerGroup(html + note, msg.message_id);
     if (id) await linkTelegramMessage(id, conversationId!);
   };
 
