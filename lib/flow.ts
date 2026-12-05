@@ -103,8 +103,17 @@ Místo reply můžete začít zprávu kódem vlákna, např. <code>#a1b2c3 text<
 /** Zpracuje zprávu z Telegram skupiny majitele. */
 export async function handleOwnerUpdate(update: TelegramUpdate) {
   const msg = update.message;
+  console.log('[telegram] update', {
+    chat: msg?.chat.id,
+    replyTo: msg?.reply_to_message?.message_id ?? null,
+    hasText: Boolean(msg?.text),
+    fromBot: msg?.from?.is_bot ?? null,
+  });
   if (!msg?.text || msg.from?.is_bot) return;
-  if (String(msg.chat.id) !== process.env.TELEGRAM_CHAT_ID) return;
+  if (String(msg.chat.id) !== process.env.TELEGRAM_CHAT_ID) {
+    console.warn('[telegram] zpráva z jiného chatu, ignoruji (nastavený je %s)', process.env.TELEGRAM_CHAT_ID);
+    return;
+  }
 
   let text = msg.text.trim();
   if (/^\/(start|help|pomoc)(@\w+)?$/i.test(text)) {
@@ -122,7 +131,10 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     conversationId = await conversationByShortId(codeMatch[1].toLowerCase());
   }
   if (codeMatch) text = text.slice(codeMatch[0].length).trim();
-  if (!conversationId) return; // běžný hovor ve skupině, ignorujeme
+  if (!conversationId) {
+    console.log('[telegram] zprávu nelze spárovat s konverzací (není reply na bota ani #kód)');
+    return; // běžný hovor ve skupině, ignorujeme
+  }
 
   const conversation = await getConversation(conversationId);
   if (!conversation) return;
