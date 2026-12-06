@@ -118,12 +118,18 @@ ${ownerNotes.length ? `POKYNY OD MAJITELE (od nejstaršího):\n${ownerNotes.map(
 export async function runAgent(
   conversation: Conversation,
   history: Message[],
-  trigger: 'visitor' | 'owner_instruction',
+  trigger: 'visitor' | 'owner_instruction' | 'owner_email',
 ): Promise<AgentOutput> {
   const { messages, context } = buildPrompt(conversation, history);
 
   // Gemini vyžaduje, aby konverzace končila zprávou uživatele.
-  if (trigger === 'owner_instruction' || messages.at(-1)?.role !== 'user') {
+  if (trigger === 'owner_email') {
+    messages.push({
+      role: 'user',
+      content:
+        '[Systém: klient konverzaci na webu opustil, odpověď v chatu už neuvidí. Majitel právě poslal nový pokyn (poslední v sekci POKYNY OD MAJITELE). Pokud jasně odpovídá na tvoji otázku, napiš do reply text e-mailu klientovi: oslovení, odpověď vlastními slovy, krátké rozloučení a podpis "Beata, CREATIO". Bez předmětu, bez odkazu na chat. Pokud na otázku jasně neodpovídá, dopta se majitele.]',
+    });
+  } else if (trigger === 'owner_instruction' || messages.at(-1)?.role !== 'user') {
     messages.push({
       role: 'user',
       content:

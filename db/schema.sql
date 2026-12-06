@@ -10,7 +10,7 @@ create table if not exists conversations (
   -- agent = odpovídá AI, waiting_owner = agent čeká na pokyn majitele,
   -- human = majitel konverzaci převzal a AI mlčí
   status       text not null default 'agent'
-               check (status in ('agent', 'waiting_owner', 'human')),
+               check (status in ('agent', 'waiting_owner', 'human', 'closed')),
   lead_summary text,
   lead_temperature text check (lead_temperature in ('hot', 'warm', 'cold')),
   created_at   timestamptz not null default now(),
@@ -54,3 +54,8 @@ create table if not exists rate_hits (
   created_at timestamptz not null default now()
 );
 create index if not exists rate_hits_key_idx on rate_hits (key, created_at);
+
+-- Stav "closed": klient na webu začal novou konverzaci, tuhle už nevidí.
+alter table conversations drop constraint if exists conversations_status_check;
+alter table conversations add constraint conversations_status_check
+  check (status in ('agent', 'waiting_owner', 'human', 'closed'));

@@ -31,6 +31,9 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[id]/c
   if (limited) return limited;
   const conversation = await getConversation(id);
   if (!conversation) return Response.json({ error: 'Konverzace nenalezena' }, { status: 404 });
+  if (conversation.status === 'closed') {
+    return Response.json({ error: 'Tahle konverzace je uzavřená.' }, { status: 409 });
+  }
 
   const phone = parsed.data.channel === 'phone' ? parsed.data.phone : null;
   const { notify } = await handleChannelChoice(id, parsed.data.channel, phone);

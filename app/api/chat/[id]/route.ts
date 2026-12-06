@@ -37,6 +37,9 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[id]'>
 
   const conversation = await getConversation(id);
   if (!conversation) return Response.json({ error: 'Konverzace nenalezena' }, { status: 404 });
+  if (conversation.status === 'closed') {
+    return Response.json({ error: 'Tahle konverzace je uzavřená. Začněte prosím novou.' }, { status: 409 });
+  }
   if ((await countVisitorMessages(id)) >= MAX_VISITOR_MESSAGES) {
     return Response.json(
       { error: 'Tohle vlákno je už hodně dlouhé. Napište nám prosím přes nový formulář.' },

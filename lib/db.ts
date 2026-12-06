@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
 export type Role = 'visitor' | 'agent' | 'owner' | 'owner_note' | 'agent_question';
-export type Status = 'agent' | 'waiting_owner' | 'human';
+export type Status = 'agent' | 'waiting_owner' | 'human' | 'closed';
 export type ReplyChannel = 'chat' | 'email' | 'phone';
 
 export type Conversation = {

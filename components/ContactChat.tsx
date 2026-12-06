@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
 type Msg = { id: number; role: 'visitor' | 'agent' | 'owner'; content: string };
-type Status = 'agent' | 'waiting_owner' | 'human';
+type Status = 'agent' | 'waiting_owner' | 'human' | 'closed';
 type Channel = 'chat' | 'email' | 'phone';
 
 const STORAGE_KEY = 'creatio.conversation';
@@ -23,6 +23,8 @@ export function ContactChat() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  // potvrzení nové konverzace, když stará ještě čeká na odpověď týmu
+  const [confirmNew, setConfirmNew] = useState(false);
   // optimisticky zobrazená zpráva návštěvníka, než ji potvrdí server. Drží se zvlášť,
   // aby její dočasné ID nikdy nepřepsalo lastId (jinak by polling přestal dotahovat nové zprávy).
   // after = poslední známé ID v okamžiku odeslání; jakmile polling přinese zprávu návštěvníka s vyšším ID,
@@ -51,6 +53,12 @@ export function ContactChat() {
     }
     if (!res.ok) return;
     const data = (await res.json()) as { status: Status; replyChannel: Channel | null; messages: Msg[] };
+    if (data.status === 'closed') {
+      // uzavřeno jinde (třeba v jiné záložce): začneme načisto
+      localStorage.removeItem(STORAGE_KEY);
+      setConversationId(null);
+      return;
+    }
     setStatus(data.status);
     setReplyChannel(data.replyChannel);
     merge(data.messages);
@@ -173,7 +181,21 @@ export function ContactChat() {
     }
   }
 
+  // Nová konverzace: starou na serveru uzavřeme, ať tým ví, že odpověď v ní klient už neuvidí.
+  function startNew() {
+    if (conversationId) {
+      fetch(`/api/chat/${conversationId}/close`, { method: 'POST', keepalive: true }).catch(() => {});
+    }
+    reset();
+  }
+
+  function askNew() {
+    if (status === 'waiting_owner' || status === 'human') setConfirmNew(true);
+    else startNew();
+  }
+
   function reset() {
+    setConfirmNew(false);
     localStorage.removeItem(STORAGE_KEY);
     setConversationId(null);
     setMessages([]);
@@ -254,7 +276,7 @@ export function ContactChat() {
           <span className={`status-dot ${status === 'waiting_owner' ? 'wait' : status === 'human' ? 'human' : ''}`} />
           {statusLabel}
         </b>
-        <button type="button" onClick={reset}>
+        <button type="button" onClick={askNew}>
           nová konverzace
         </button>
       </div>
@@ -275,7 +297,23 @@ export function ContactChat() {
             <i />
           </div>
         )}
-        {status === 'waiting_owner' && !sending && !replyChannel && (
+        {confirmNew && (
+          <div className="channel" role="group" aria-label="Začít novou konverzaci">
+            <p>
+              Kolegové vám tady ještě odpovídají. Když začnete novou konverzaci, jejich odpověď v chatu neuvidíte
+              {replyChannel === 'phone' ? ', kolega vám ale i tak zavolá.' : ' a pošlou vám ji e-mailem.'}
+            </p>
+            <div className="channel-opts">
+              <button type="button" onClick={startNew}>
+                začít novou
+              </button>
+              <button type="button" onClick={() => setConfirmNew(false)}>
+                zůstat tady
+              </button>
+            </div>
+          </div>
+        )}
+        {status === 'waiting_owner' && !sending && !replyChannel && !confirmNew && (
           <div className="channel" role="group" aria-label="Jak chcete dostat odpověď">
             <p>Než se kolegové ozvou, nemusíte tu sedět. Jak chcete dostat odpověď?</p>
             <div className="channel-opts">

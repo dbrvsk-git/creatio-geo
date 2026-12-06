@@ -129,6 +129,67 @@ export async function handleChannelChoice(conversationId: string, channel: Reply
   return { reply: msg, notify: () => notifyOwner(conversationId, html) };
 }
 
+/** Kontakt na klienta pro tým (e-mail, případně telefon). */
+function contactLine(c: Conversation) {
+  const phone = c.phone
+    ? ` · 📞 <a href="tel:${escapeHtml(c.phone.replace(/[^+0-9]/g, ''))}">${escapeHtml(c.phone)}</a>`
+    : '';
+  return `📧 ${escapeHtml(c.email)}${phone}`;
+}
+
+/**
+ * Klient na webu začal novou konverzaci. Tuhle uzavřeme, odpověď v chatu by už neviděl.
+ * Když na tým čekala, dáme do skupiny vědět, ať odpoví jinou cestou.
+ */
+export async function handleClose(conversationId: string) {
+  const conversation = await getConversation(conversationId);
+  if (!conversation || conversation.status === 'closed') return { notify: async () => {} };
+  await updateConversation(conversationId, { status: 'closed' });
+  if (conversation.status !== 'waiting_owner' && conversation.status !== 'human') {
+    return { notify: async () => {} };
+  }
+  const html =
+    `🚪 ${header(conversation)}\nKlient na webu začal novou konverzaci, odpověď v téhle už neuvidí.\n` +
+    `${contactLine(conversation)}\n\n` +
+    `↩️ Když na tuto zprávu odpovíte, připravím z vaší odpovědi e-mail pro klienta.`;
+  return {
+    notify: async () => {
+      await notifyOwner(conversationId, html);
+    },
+  };
+}
+
+/** Konverzace je uzavřená: z pokynu majitele připravíme e-mail, který tým pošle ručně. */
+async function draftEmail(conversation: Conversation, text: string, ack: (html: string) => Promise<void>) {
+  const verbatim = text.startsWith('!');
+  let body = text.replace(/^!\s*/, '');
+  if (!verbatim) {
+    const saved = await getMessages(conversation.id);
+    const note: Message = {
+      id: 0,
+      conversation_id: conversation.id,
+      role: 'owner_note',
+      content: text,
+      created_at: new Date().toISOString(),
+    };
+    const output = await runAgent(conversation, [...saved, note], 'owner_email');
+    if (output.needsOwner || !output.reply.trim()) {
+      const question = output.ownerQuestion || 'Na co přesně mám klientovi odpovědět?';
+      await ack(
+        `❓ ${header(conversation)}\nTohle mi na e-mail pro klienta nestačí.\n<b>Potřebuji vědět:</b> ${safeText(question)}\n\n↩️ Odpovězte prosím na tuto zprávu.`,
+      );
+      return;
+    }
+    await addMessage(conversation.id, 'owner_note', text);
+    body = output.reply;
+  }
+  await ack(
+    `✉️ ${header(conversation)}\nKonverzace je uzavřená, klient ji na webu už nevidí. Pošlete mu prosím e-mail ze své schránky:\n` +
+      `<b>Komu:</b> <code>${escapeHtml(conversation.email)}</code>\n<b>Předmět:</b> <code>Odpověď na váš dotaz | CREATIO</code>\n\n` +
+      `<pre>${escapeHtml(body)}</pre>`,
+  );
+}
+
 const HELP = `<b>Jak se mnou mluvit</b> (vždy jako odpověď/reply na zprávu o konkrétní konverzaci):
 • obyčejný text = pokyn pro agenta, ten ho vlastními slovy předá klientovi
 • <code>!text</code> = pošle se klientovi doslova, za tým
@@ -189,6 +250,22 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     const id = await sendToOwnerGroup(html, msg.message_id);
     if (id) await linkTelegramMessage(id, conversationId!);
   };
+
+  if (conversation.status === 'closed') {
+    if (command.startsWith('/') && command !== '/stav') {
+      await ack(`🚪 ${header(conversation)} je uzavřená, klient ji na webu už nevidí.\n${contactLine(conversation)}`);
+      return;
+    }
+    if (command !== '/stav') {
+      try {
+        await draftEmail(conversation, text, ack);
+      } catch (err) {
+        console.error('[agent] návrh e-mailu selhal:', err);
+        await ack(`⚠️ Návrh e-mailu se nepovedl. Napište klientovi přímo: ${contactLine(conversation)}`);
+      }
+      return;
+    }
+  }
 
   if (command === '/prevzit') {
     await updateConversation(conversationId, { status: 'human' });
