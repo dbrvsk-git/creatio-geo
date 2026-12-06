@@ -17,6 +17,7 @@ export async function GET(request: Request, ctx: RouteContext<'/api/chat/[id]'>)
   const afterId = Number(new URL(request.url).searchParams.get('after') ?? 0) || 0;
   return Response.json({
     status: conversation.status,
+    replyChannel: conversation.reply_channel,
     name: conversation.name,
     messages: await getPublicMessages(id, afterId),
   });

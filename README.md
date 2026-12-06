@@ -125,6 +125,7 @@ sequenceDiagram
 ### Jak řeším spolehlivost
 
 - **Jeden zdroj pravdy o cenách:** [`lib/knowledge.ts`](lib/knowledge.ts) čte web i agent, takže agent nemůže říct jinou cenu, než jaká je na stránce.
+- **Klient nemusí čekat u počítače:** když se Beata ptá týmu, objeví se v chatu volba "tady v chatu / e-mailem / zavolejte mi" (u telefonu pole pro číslo). Volba se uloží ke konverzaci (`reply_channel`, `phone`), v chatu ji hned potvrdí pevný text a tým dostane do Telegramu zprávu s e-mailem nebo klikatelným telefonem. Tým pak odpovídá ručně ze své schránky nebo zavolá. Když přesto odpoví i v Telegramu (reply), Beata to napíše do chatu, a potvrzení v Telegramu připomene zvolený kanál. Automatické odesílání e-mailů jsem vědomě nedělal: web nemá vlastní doménu a e-mail od člověka je pro klienta lepší než od robota.
 - **Model neodpovídá:** každé volání Gemini má limit 25 s. Když hlavní model (`gemini-3.5-flash`) nestihne odpovědět nebo spadne, zkusí se záložní `gemini-3.6-flash`. Při testu se stalo, že se volání zaseklo a funkce čekala až do 300 s limitu Vercelu, klient ani majitel se nic nedozvěděli. Limit to teď zachytí.
 - **Model selže i napodruhé:** klient dostane vlídnou záložní odpověď, konverzace se přepne na `waiting_owner` a majitel dostane upozornění. Když selže zpracování pokynu z Telegramu, majitel dostane výzvu poslat odpověď doslova přes `!text`.
 - **Telegram webhook** je chráněný tajným tokenem (`X-Telegram-Bot-Api-Secret-Token`) a přijímá jen zprávy z nastavené skupiny.

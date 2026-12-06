@@ -2,6 +2,7 @@ import { neon } from '@neondatabase/serverless';
 
 export type Role = 'visitor' | 'agent' | 'owner' | 'owner_note' | 'agent_question';
 export type Status = 'agent' | 'waiting_owner' | 'human';
+export type ReplyChannel = 'chat' | 'email' | 'phone';
 
 export type Conversation = {
   id: string;
@@ -12,6 +13,8 @@ export type Conversation = {
   status: Status;
   lead_summary: string | null;
   lead_temperature: 'hot' | 'warm' | 'cold' | null;
+  reply_channel: ReplyChannel | null;
+  phone: string | null;
   created_at: string;
 };
 
@@ -64,6 +67,13 @@ export async function updateConversation(
       lead_summary = coalesce(${patch.lead_summary ?? null}, lead_summary),
       lead_temperature = coalesce(${patch.lead_temperature ?? null}, lead_temperature),
       updated_at = now()
+    where id = ${id}`;
+}
+
+/** Uloží, jak chce klient dostat odpověď od týmu (a případně telefon). */
+export async function setReplyChannel(id: string, channel: ReplyChannel, phone: string | null) {
+  await sql()`
+    update conversations set reply_channel = ${channel}, phone = ${phone}, updated_at = now()
     where id = ${id}`;
 }
 

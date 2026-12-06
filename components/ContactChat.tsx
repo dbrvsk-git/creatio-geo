@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 
 type Msg = { id: number; role: 'visitor' | 'agent' | 'owner'; content: string };
 type Status = 'agent' | 'waiting_owner' | 'human';
+type Channel = 'chat' | 'email' | 'phone';
 
 const STORAGE_KEY = 'creatio.conversation';
 
@@ -15,6 +16,10 @@ export function ContactChat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [status, setStatus] = useState<Status>('agent');
+  // jak chce klient dostat odpověď od týmu; volí se, až když Beata čeká na kolegy
+  const [replyChannel, setReplyChannel] = useState<Channel | null>(null);
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phone, setPhone] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -45,8 +50,9 @@ export function ContactChat() {
       return;
     }
     if (!res.ok) return;
-    const data = (await res.json()) as { status: Status; messages: Msg[] };
+    const data = (await res.json()) as { status: Status; replyChannel: Channel | null; messages: Msg[] };
     setStatus(data.status);
+    setReplyChannel(data.replyChannel);
     merge(data.messages);
   }, [conversationId, merge]);
 
@@ -138,6 +144,28 @@ export function ContactChat() {
     }
   }
 
+  async function chooseChannel(channel: Channel) {
+    if (!conversationId || sending) return;
+    setError(null);
+    setSending(true);
+    try {
+      const res = await fetch(`/api/chat/${conversationId}/channel`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(channel === 'phone' ? { channel, phone } : { channel }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Volbu se nepodařilo uložit.');
+      setReplyChannel(channel);
+      setPhoneOpen(false);
+      await poll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Volbu se nepodařilo uložit.');
+    } finally {
+      setSending(false);
+    }
+  }
+
   function onKey(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -151,6 +179,8 @@ export function ContactChat() {
     setMessages([]);
     setPending(null);
     setStatus('agent');
+    setReplyChannel(null);
+    setPhoneOpen(false);
     lastId.current = 0;
   }
 
@@ -245,9 +275,56 @@ export function ContactChat() {
             <i />
           </div>
         )}
-        {status === 'waiting_owner' && !sending && (
+        {status === 'waiting_owner' && !sending && !replyChannel && (
+          <div className="channel" role="group" aria-label="Jak chcete dostat odpověď">
+            <p>Než se kolegové ozvou, nemusíte tu sedět. Jak chcete dostat odpověď?</p>
+            <div className="channel-opts">
+              <button type="button" onClick={() => chooseChannel('chat')}>
+                tady v chatu
+              </button>
+              <button type="button" onClick={() => chooseChannel('email')}>
+                e-mailem
+              </button>
+              <button type="button" aria-expanded={phoneOpen} onClick={() => setPhoneOpen((v) => !v)}>
+                zavolejte mi
+              </button>
+            </div>
+            {phoneOpen && (
+              <form
+                className="channel-phone"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  chooseChannel('phone');
+                }}
+              >
+                <label htmlFor="phone" className="sr-only">
+                  Telefon
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="+420 123 456 789"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                  autoFocus
+                />
+                <button type="submit" className="btn">
+                  ok
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+        {status === 'waiting_owner' && !sending && replyChannel && (
           <p className="waiting-note">
-            Zeptala jsem se kolegů. Odpověď se objeví tady, klidně můžete stránku zavřít a vrátit se.
+            {replyChannel === 'chat'
+              ? 'Čekám na kolegy. Odpověď se objeví tady, klidně stránku zavřete a vraťte se.'
+              : replyChannel === 'email'
+                ? 'Čekám na kolegy. Odpoví vám e-mailem, tady to uvidíte taky.'
+                : 'Čekám na kolegy. Ozvou se vám telefonem.'}
           </p>
         )}
       </div>

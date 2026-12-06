@@ -8,8 +8,10 @@ import {
   getConversation,
   getMessages,
   linkTelegramMessage,
+  setReplyChannel,
   updateConversation,
   type Conversation,
+  type ReplyChannel,
 } from './db';
 import { escapeHtml, sendToOwnerGroup, type TelegramUpdate } from './telegram';
 
@@ -91,6 +93,39 @@ export async function handleVisitorMessage(conversationId: string, text: string,
     : `${intro}\n\n<b>Klient:</b> ${escapeHtml(text)}\n<b>Agent:</b> ${escapeHtml(output.reply)}\n\n<i>${escapeHtml(output.summary)}</i>`;
 
   return { reply: msg, notify: () => notifyOwner(conversationId, body) };
+}
+
+/** Připomínka pro tým, jak chce klient dostat odpověď (prázdná, když chat nebo nevybral). */
+function channelReminder(c: Conversation) {
+  if (c.reply_channel === 'email') return `\n\n📧 <b>Klient chce odpověď e-mailem:</b> ${escapeHtml(c.email)}`;
+  if (c.reply_channel === 'phone' && c.phone)
+    return `\n\n📞 <b>Klient chce zavolat:</b> <a href="tel:${escapeHtml(c.phone.replace(/[^+0-9]/g, ''))}">${escapeHtml(c.phone)}</a>`;
+  return '';
+}
+
+/**
+ * Klient při čekání na tým zvolil, jak chce dostat odpověď. Uložíme volbu, potvrdíme ji v chatu
+ * pevným textem (bez modelu, ať je to okamžité) a dáme vědět týmu do Telegramu.
+ */
+export async function handleChannelChoice(conversationId: string, channel: ReplyChannel, phone: string | null) {
+  const conversation = await getConversation(conversationId);
+  if (!conversation) throw new Error('Konverzace neexistuje');
+  await setReplyChannel(conversationId, channel, phone);
+  const updated: Conversation = { ...conversation, reply_channel: channel, phone };
+
+  const confirm =
+    channel === 'email'
+      ? `Dobře, kolegové vám odpoví e-mailem na ${conversation.email}. Kdybyste mezitím chtěli něco dalšího, pište klidně sem.`
+      : channel === 'phone'
+        ? `Dobře, kolega vám zavolá na ${phone}. Kdybyste mezitím chtěli něco dalšího, pište klidně sem.`
+        : 'Dobře, odpověď od kolegů se objeví tady v chatu. Stránku klidně zavřete, konverzace vám v tomhle prohlížeči zůstane uložená.';
+  const msg = await addMessage(conversationId, 'agent', confirm);
+
+  const html =
+    channel === 'chat'
+      ? `💬 ${header(updated)}\nKlient počká na odpověď <b>tady v chatu</b>. Odpovězte (reply) jako obvykle.`
+      : `${header(updated)}${channelReminder(updated)}\n<i>${channel === 'email' ? 'Odpovězte mu prosím z vlastní schránky.' : 'Zavolejte mu prosím.'} Když sem odpovíte (reply), Beata to napíše i do chatu.</i>`;
+  return { reply: msg, notify: () => notifyOwner(conversationId, html) };
 }
 
 const HELP = `<b>Jak se mnou mluvit</b> (vždy jako odpověď/reply na zprávu o konkrétní konverzaci):
@@ -197,7 +232,7 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
       lead_summary: output.summary,
       lead_temperature: output.leadTemperature,
     });
-    await ack(`✅ Předáno klientovi:\n<i>${escapeHtml(output.reply)}</i>`);
+    await ack(`✅ Předáno klientovi:\n<i>${escapeHtml(output.reply)}</i>${channelReminder(conversation)}`);
   } catch (err) {
     console.error('[agent] pokyn majitele selhal:', err);
     await ack(`⚠️ Agent teď nedokázal odpovědět. Pošlete text doslova s vykřičníkem: <code>!vaše odpověď</code>`);

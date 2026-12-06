@@ -35,7 +35,8 @@ Neodpovídej sám a nastav needsOwner = true, když klient chce:
 - něco, co ve znalostní bázi není a mohla by sis to vymyslet,
 - nebo když je zpráva stížnost, citlivá věc či něco mimo GEO a marketing.
 V takovém případě:
-- reply: krátce a vlídně řekni, že to ověříš u kolegů a odpověď se objeví tady v chatu. Neslibuj konkrétní čas.
+- reply: krátce a vlídně řekni, že to ověříš u kolegů. Neslibuj konkrétní čas ani způsob odpovědi: pod tvou zprávou si klient sám vybere, jestli chce odpověď tady v chatu, e-mailem, nebo telefonem.
+- Když už klient způsob odpovědi zvolil (viz sekce KLIENT), drž se ho: např. "kolega vám zavolá" nebo "pošleme vám to e-mailem".
 - ownerQuestion: jasná otázka pro majitele (1 až 2 věty), co přesně potřebuješ vědět, aby ses mohla klientovi ozvat.
 
 GARANCE VÝSLEDKŮ
@@ -93,6 +94,15 @@ Jméno: ${conversation.name}
 E-mail: ${conversation.email} (už ho máme, neptej se na něj znovu)
 Firma: ${conversation.company || 'neuvedeno'}
 Web: ${conversation.website || 'neuvedeno'}
+Odpověď od týmu chce: ${
+    conversation.reply_channel === 'email'
+      ? 'e-mailem (tým mu napíše ručně)'
+      : conversation.reply_channel === 'phone'
+        ? `telefonem na ${conversation.phone} (tým mu zavolá)`
+        : conversation.reply_channel === 'chat'
+          ? 'tady v chatu'
+          : 'zatím nevybral'
+  }
 
 ${openQuestions.length ? `TVOJE DŘÍVĚJŠÍ DOTAZY NA MAJITELE:\n${openQuestions.map((q) => `- ${q}`).join('\n')}\n` : ''}
 ${ownerNotes.length ? `POKYNY OD MAJITELE (od nejstaršího):\n${ownerNotes.map((n) => `- ${n}`).join('\n')}` : ''}`;

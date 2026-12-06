@@ -291,7 +291,7 @@ export default function Home() {
               <ol className="dim" style={{ fontWeight: 500 }}>
                 <li>vyplníte formulář a rovnou si píšete s asistentkou</li>
                 <li>tým o zprávě ví v tu chvíli, ne až v pondělí</li>
-                <li>odpověď od kolegů se objeví tady v chatu, i když se vrátíte později</li>
+                <li>když se asistentka ptá kolegů, vyberete si, jestli chcete odpověď v chatu, e-mailem, nebo telefonem</li>
               </ol>
             </div>
             <ContactChat />

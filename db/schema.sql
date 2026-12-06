@@ -40,3 +40,9 @@ create table if not exists telegram_links (
   conversation_id     uuid not null references conversations(id) on delete cascade,
   created_at          timestamptz not null default now()
 );
+
+-- Jak chce klient dostat odpověď, když agent čeká na tým (volí v chatu při eskalaci):
+-- chat = tady v chatu, email = tým odpoví ručně e-mailem, phone = tým zavolá na uvedené číslo
+alter table conversations add column if not exists reply_channel text
+  check (reply_channel in ('chat', 'email', 'phone'));
+alter table conversations add column if not exists phone text;
