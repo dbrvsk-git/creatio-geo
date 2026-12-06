@@ -45,6 +45,14 @@ Z toho vznikly tři balíčky (Audit, Implementace, Správa) a čtyři kroky "ja
 
 Všechny animace respektují `prefers-reduced-motion`.
 
+### Nad rámec zadání
+
+- **Klient si vybere, jak chce odpověď od týmu.** Zadání počítá s odpovědí v chatu. Když se ale Beata musí zeptat týmu, klient by musel čekat u otevřeného webu. Proto mu chat nabídne tři možnosti: **tady v chatu, e-mailem, nebo zavolejte mi** (s polem pro telefon). Tým v Telegramu uvidí, jakou cestu klient zvolil, a odpoví e-mailem nebo zavolá. Podrobněji v kapitole 3.
+- **Příkazy majitele v Telegramu:** odpověď na zprávu bota je pokyn pro Beatu, `!text` jde klientovi doslova, `/prevzit` vypne AI a konverzaci převezme člověk.
+- **Záložní model:** když Gemini do 15 s neodpoví, odpoví záložní model, aby klient nezůstal bez reakce.
+- **Ochrana proti zneužití:** limit požadavků na IP, honeypot a zneškodněné odkazy v notifikacích, aby tým neotevřel podvržený phishing.
+- **Web sám dělá GEO:** schema.org, `llms.txt` a robots, které pouštějí AI boty (kapitola 3).
+
 ---
 
 ## 2. Technologie a proč
