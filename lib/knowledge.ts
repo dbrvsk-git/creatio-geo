@@ -11,6 +11,8 @@ export const AGENCY = {
 export type Package = {
   id: string;
   name: string;
+  /** text tlačítka v ceníku (4. pád) */
+  cta: string;
   price: string;
   duration: string;
   forWhom: string;
@@ -21,6 +23,7 @@ export const PACKAGES: Package[] = [
   {
     id: 'audit',
     name: 'Audit',
+    cta: 'chci audit',
     price: '14 900 Kč jednorázově',
     duration: '2 týdny',
     forWhom: 'Chcete vědět, jestli o vás AI vůbec ví.',
@@ -34,6 +37,7 @@ export const PACKAGES: Package[] = [
   {
     id: 'start',
     name: 'Implementace',
+    cta: 'chci implementaci',
     price: 'od 29 900 Kč měsíčně',
     duration: '3 měsíce',
     forWhom: 'Víte, kde to drhne, a chcete to opravit.',
@@ -48,6 +52,7 @@ export const PACKAGES: Package[] = [
   {
     id: 'partner',
     name: 'Správa',
+    cta: 'chci správu',
     price: 'od 19 900 Kč měsíčně',
     duration: 'průběžně, výpověď kdykoli s měsíční lhůtou',
     forWhom: 'Chcete, aby vás AI zmiňovala dlouhodobě.',

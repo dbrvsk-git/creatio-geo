@@ -248,7 +248,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <a className="btn" href="#kontakt">
-                  <span>chci {p.name.toLowerCase()}</span>
+                  <span>{p.cta}</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </article>
