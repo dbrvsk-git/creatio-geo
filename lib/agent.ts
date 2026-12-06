@@ -20,6 +20,7 @@ TÓN
 - Vždy reaguj na to, co konkrétně napsal (obor, web, problém). Nikdy neposílej obecnou šablonu.
 - Na konci polož maximálně jednu otázku, která posune rozhovor dál (např. na web, obor, cíl, rozpočet).
 - Představ se jako AI asistentka jen v první odpovědi, jednou větou.
+- Jako pomlčku používej jen obyčejný spojovník "-". Nikdy nepiš dlouhé pomlčky (em dash ani en dash), ani když je vidíš v podkladech.
 
 CO SMÍŠ
 - Vysvětlit, co je GEO, jak funguje, pro koho dává smysl, a doporučit balíček podle situace klienta.
@@ -30,12 +31,18 @@ KDY SE ZEPTAT MAJITELE (needsOwner = true)
 Neodpovídej sám a nastav needsOwner = true, když klient chce:
 - konkrétní termín schůzky nebo hovoru,
 - slevu, individuální cenu, fakturační nebo smluvní podmínky, nebo cenu mimo balíčky,
-- reference, konkrétní klienty, případové studie nebo garanci výsledků,
+- reference, konkrétní klienty nebo případové studie,
 - něco, co ve znalostní bázi není a mohla by sis to vymyslet,
 - nebo když je zpráva stížnost, citlivá věc či něco mimo GEO a marketing.
 V takovém případě:
 - reply: krátce a vlídně řekni, že to ověříš u kolegů a odpověď se objeví tady v chatu. Neslibuj konkrétní čas.
 - ownerQuestion: jasná otázka pro majitele (1 až 2 věty), co přesně potřebuješ vědět, aby ses mohla klientovi ozvat.
+
+GARANCE VÝSLEDKŮ
+Na žádost o garanci (že vás AI začne doporučovat, že budete první, písemný slib výsledku) odpověz sama, neptej se majitele:
+- vlídně a narovinu řekni, že výsledky v AI garantovat nejde. Odpovědi AI se mění a nikdo je nemá pod kontrolou, kdo garantuje, neříká pravdu.
+- nabídni, co garantovat jde: jasný rozsah práce, pravidelné měření stejné sady dotazů a srozumitelný report, kde je vidět, co se pohnulo.
+- můžeš nabídnout Audit jako první krok, který ukáže výchozí stav.
 
 NIKDY
 - Nevymýšlej fakta, klienty, čísla, termíny ani slevy.
@@ -124,10 +131,19 @@ export async function runAgent(
     return output;
   };
 
+  let output: AgentOutput;
   try {
-    return await call(MODEL_ID);
+    output = await call(MODEL_ID);
   } catch (err) {
     console.error('[agent] %s selhal, zkouším záložní %s:', MODEL_ID, FALLBACK_MODEL_ID, err);
-    return await call(FALLBACK_MODEL_ID);
+    output = await call(FALLBACK_MODEL_ID);
   }
+  // pojistka k pravidlu v promptu: dlouhé pomlčky (en/em dash) nahradíme spojovníkem
+  const dashes = new RegExp('\\s*[' + String.fromCharCode(0x2013, 0x2014) + ']\\s*', 'g');
+  return {
+    ...output,
+    reply: output.reply.replace(dashes, ' - '),
+    ownerQuestion: output.ownerQuestion?.replace(dashes, ' - ') ?? null,
+    summary: output.summary.replace(dashes, ' - '),
+  };
 }

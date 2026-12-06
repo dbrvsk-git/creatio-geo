@@ -267,7 +267,7 @@ export function ContactChat() {
           onKeyDown={onKey}
           placeholder="napište odpověď..."
           maxLength={2000}
-          rows={1}
+          rows={2}
         />
         <button className="btn" type="button" onClick={send} disabled={sending || !draft.trim()}>
           poslat

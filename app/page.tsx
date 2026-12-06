@@ -286,7 +286,7 @@ export default function Home() {
           <div className="contact">
             <div className="contact-side">
               <p className="lead">
-                hned vám odpoví naše ai asistentka. když si neví rady, zeptá se nás.
+                na základní otázky vám odpoví naše ai asistentka hned. když si neví rady, zeptá se nás.
               </p>
               <ol className="dim" style={{ fontWeight: 500 }}>
                 <li>vyplníte formulář a rovnou si píšete s asistentkou</li>
