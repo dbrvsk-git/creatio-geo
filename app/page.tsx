@@ -144,7 +144,9 @@ export default function Home() {
             <p className="label mega">generative engine optimization</p>
             <div className="prose lead">
               <p>
-                SEO vás dostane do výsledků vyhledávání. GEO vás dostane do odpovědi, kterou si zákazník přečte
+                SEO vás dostane do výsledků vyhledávání.
+                <br />
+                GEO vás dostane do odpovědi, kterou si zákazník přečte
                 místo výsledků.
               </p>
               <p className="dim">
