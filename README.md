@@ -54,7 +54,7 @@ Všechny animace respektují `prefers-reduced-motion`.
 | Frontend | **Next.js 16** (App Router), React 19, TypeScript, čisté CSS | Web i API v jednom projektu a jednom nasazení. Bez Tailwindu, protože typografický styl potřeboval jemné ladění. |
 | Animace | **GSAP 3** + ScrollTrigger, `@gsap/react` | Standard pro scrollem řízené animace (připnutí sekce, scrub). `gsap.matchMedia` vypne animace při `prefers-reduced-motion` a efekty kurzoru na dotykových zařízeních. Od verze 3.13 je GSAP včetně pluginů zdarma. |
 | Hosting | **Vercel** | Nasazení z gitu, serverless funkce pro API, `after()` pro práci po odeslání odpovědi. |
-| LLM | **Google Gemini** (`gemini-3.5-flash`, záložní `gemini-3.5-flash-lite`) přes **AI SDK 7** (`@ai-sdk/google`) | Gemini byl požadavek. Flash je rychlý a levný, na zákaznický chat stačí. AI SDK dává typovaný strukturovaný výstup a model jde vyměnit jedním řádkem. |
+| LLM | **Google Gemini** (`gemini-3.5-flash`, záložní `gemini-3.5-flash-lite`) přes **AI SDK 7** (`@ai-sdk/google`) | Gemini jsem zvolil kvůli štědré bezplatné kvótě a rychlosti. Flash je rychlý a levný, na zákaznický chat stačí. AI SDK dává typovaný strukturovaný výstup a model jde vyměnit jedním řádkem. |
 | Persistence | **Neon Postgres** (Vercel Marketplace) | Viz níže. Serverless Postgres zdarma, HTTP driver funguje bez poolu připojení. |
 | Notifikace majitele | **Telegram Bot API** (webhook) | Boti v Telegramu fungují ve skupinách nativně a odpověď majitele (reply) se dá spárovat s konverzací. WhatsApp Cloud API skupiny prakticky nepodporuje a Signal by potřeboval vlastní server se `signal-cli`. |
 | Analytika | **Vercel Web Analytics** | Bez cookies, takže není potřeba cookie lišta. |
@@ -223,7 +223,7 @@ Celá konverzace je exportovaná v [`docs/ai-konverzace/`](docs/ai-konverzace/).
 
 ## 6. Odkazy na konverzace s AI
 
-Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je celá konverzace z vývoje exportovaná jako JSON do [`docs/ai-konverzace/`](docs/ai-konverzace/) (a do sdílené složky, viz e-mail).
+Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je celá konverzace z vývoje exportovaná jako JSON do [`docs/ai-konverzace/`](docs/ai-konverzace/) (popis formátu je v tamním README) (a do sdílené složky, viz e-mail).
 
 ---
 
