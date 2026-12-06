@@ -167,25 +167,25 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     conversationId = await conversationByShortId(codeMatch[1].toLowerCase());
   }
   if (codeMatch) text = text.slice(codeMatch[0].length).trim();
-  // Některé klienty reply nepřichytí. Pak bereme poslední konverzaci, která čeká na odpověď majitele.
-  let guessed = false;
-  if (!conversationId && !text.startsWith('/')) {
-    conversationId = await latestWaitingConversation();
-    guessed = Boolean(conversationId);
-  }
   if (!conversationId) {
-    console.log('[telegram] zprávu nelze spárovat s konverzací (není reply na bota ani #kód)');
-    return; // běžný hovor ve skupině a nic nečeká, ignorujeme
+    // Zpráva není odpověď na bota ani nezačíná #kódem. Nehádáme, ke které konverzaci patří:
+    // ve skupině je víc lidí a víc klientů najednou, pokyn by mohl skončit u špatné firmy.
+    // Jen když na tým něco čeká, připomeneme, jak odpovědět, aby se pokyn neztratil.
+    if (await latestWaitingConversation()) {
+      await sendToOwnerGroup(
+        'ℹ️ Nevím, ke kterému klientovi tahle zpráva patří, proto jsem ji nikomu neposlala.\n' +
+          'Pro pokyn odpovězte přímo na moji zprávu u konkrétní konverzace (Odpovědět), nebo začněte zprávu jejím kódem, např. <code>#a1b2c3 text</code>.',
+        msg.message_id,
+      );
+    }
+    return;
   }
 
   const conversation = await getConversation(conversationId);
   if (!conversation) return;
   const command = text.replace(/@\w+$/, '').toLowerCase();
   const ack = async (html: string) => {
-    const note = guessed
-      ? `\n\n<i>Zpráva nebyla odpověď (reply), přiřadila jsem ji k poslední čekající konverzaci ${header(conversation)}.</i>`
-      : '';
-    const id = await sendToOwnerGroup(html + note, msg.message_id);
+    const id = await sendToOwnerGroup(html, msg.message_id);
     if (id) await linkTelegramMessage(id, conversationId!);
   };
 

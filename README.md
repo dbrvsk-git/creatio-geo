@@ -127,7 +127,7 @@ sequenceDiagram
    - `/prevzit`: AI zmlkne, další zprávy klienta jdou do skupiny a majitel odpovídá sám,
    - `/agent` vrátí konverzaci AI, `/stav` pošle shrnutí, `/help` nápovědu.
 
-   Když zpráva není reply, páruje se podle kódu vlákna (`#a1b2c3 text`). Bez kódu jde k **poslední konverzaci, která na majitele čeká**, a bot v potvrzení napíše, ke kterému klientovi pokyn přiřadil. Tohle vzniklo při testu v provozu: Telegram klient odpověď nepřichytil jako reply (`reply_to_message` chyběl), takže se pokyn ztratil. Bot musí mít v BotFatheru vypnutý **privacy mode** (`/setprivacy` → Disable), jinak obyčejné zprávy ve skupině vůbec nedostane.
+   Když zpráva není reply, páruje se podle kódu vlákna (`#a1b2c3 text`), který je v hlavičce každé notifikace. **Bez reply a bez kódu bot zprávu nikomu nepošle**: ve skupině je víc lidí a v chatu může psát víc firem najednou, takže hádání by mohlo poslat pokyn špatnému klientovi. Když na tým nějaká konverzace čeká, bot jen připomene, jak odpovědět, aby se pokyn neztratil. (Původně šla taková zpráva k poslední čekající konverzaci, protože při testu v provozu Telegram odpověď nepřichytil jako reply. S více lidmi ve skupině to ale bylo riskantní.) Bot musí mít v BotFatheru vypnutý **privacy mode** (`/setprivacy` → Disable), jinak obyčejné zprávy ve skupině vůbec nedostane.
 6. **Chat na webu** se každých 3 až 6 sekund doptává na nové zprávy (jen když je záložka vidět), takže odpověď po pokynu majitele se objeví sama.
 
 ### Jak řeším spolehlivost
