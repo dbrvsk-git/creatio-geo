@@ -11,6 +11,7 @@ import {
   setReplyChannel,
   updateConversation,
   type Conversation,
+  type Message,
   type ReplyChannel,
 } from './db';
 import { escapeHtml, safeText, sendToOwnerGroup, type TelegramUpdate } from './telegram';
@@ -221,11 +222,26 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     return;
   }
 
-  // Jinak je to pokyn pro agenta.
-  await addMessage(conversationId, 'owner_note', text);
-  const history = await getMessages(conversationId);
+  // Jinak je to pokyn pro agenta. Uložíme ho až ve chvíli, kdy z něj vznikne odpověď klientovi,
+  // aby nejasný pokyn (třeba jen "ahoj") nezůstal v historii a nemátl agenta příště.
+  const saved = await getMessages(conversationId);
+  const note: Message = {
+    id: 0,
+    conversation_id: conversationId,
+    role: 'owner_note',
+    content: text,
+    created_at: new Date().toISOString(),
+  };
   try {
-    const output = await runAgent(conversation, history, 'owner_instruction');
+    const output = await runAgent(conversation, [...saved, note], 'owner_instruction');
+    if (output.needsOwner || !output.reply.trim()) {
+      const question = output.ownerQuestion || 'Na co přesně mám klientovi odpovědět?';
+      await ack(
+        `❓ ${header(conversation)}\nTohle mi nestačí jako odpověď, klientovi jsem zatím nic neposlala.\n<b>Potřebuji vědět:</b> ${safeText(question)}\n\n↩️ Odpovězte prosím na tuto zprávu.`,
+      );
+      return;
+    }
+    await addMessage(conversationId, 'owner_note', text);
     await addMessage(conversationId, 'agent', output.reply);
     await updateConversation(conversationId, {
       status: 'agent',

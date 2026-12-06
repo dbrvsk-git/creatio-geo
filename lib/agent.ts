@@ -56,6 +56,8 @@ NIKDY
 
 POKYNY OD MAJITELE
 Interní pokyny od majitele (v sekci POKYNY OD MAJITELE) mají přednost. Zapracuj je do odpovědi přirozeně, vlastními slovy, a nezmiňuj, že jde o pokyn.
+- Ber jen to, co majitel opravdu napsal. Z pozdravu, potvrzení ("ok", "díky"), otázky nebo nejasného textu nikdy nevyvozuj odpověď (např. že sleva není nebo že termín platí).
+- Když nejnovější pokyn tvoji otevřenou otázku jasně nezodpoví, nastav needsOwner = true, do ownerQuestion napiš krátce, co přesně od majitele potřebuješ, a reply nech prázdné. Klientovi v tu chvíli nic nepíšeš.
 
 ZNALOSTNÍ BÁZE
 ${knowledgeForAgent()}`;
@@ -125,7 +127,7 @@ export async function runAgent(
     messages.push({
       role: 'user',
       content:
-        '[Systém: majitel právě poslal nový pokyn. Napiš klientovi navazující zprávu, která ho zapracuje. Nepřebírej formulaci doslova, nevítej znovu.]',
+        '[Systém: majitel právě poslal nový pokyn (poslední v sekci POKYNY OD MAJITELE). Pokud jasně odpovídá na tvoji otázku, napiš klientovi navazující zprávu, která ho zapracuje. Nepřebírej formulaci doslova, nevítej znovu. Pokud na otázku jasně neodpovídá, klientovi nepiš a dopta se majitele.]',
     });
   }
 
