@@ -231,14 +231,14 @@ Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je c
 
 | Část | Čas |
 |---|---|
-| Rozbor zadání, doplňující otázky | 0:20 |
-| Rešerše GEO, konkurence, reference hourly | 0:30 |
-| Značka, koncept, texty | 0:30 |
+| Rozbor zadání, doplňující otázky | 0:15 |
+| Rešerše GEO, konkurence, reference hourly | 0:25 |
+| Značka, koncept, texty | 0:20 |
 | Landing page (layout, styl, animace, demo) | 1:30 |
-| AI agent: DB, Gemini, chat, Telegram | 2:00 |
+| AI agent: DB, Gemini, chat, Telegram | 1:50 |
 | Nasazení, webhook, testování v provozu | 0:30 |
-| Dokumentace | 0:45 |
-| **Celkem** | **cca 6:05** |
+| Dokumentace | 0:40 |
+| **Celkem** | **cca 5:30** |
 
 ---
 
@@ -251,7 +251,6 @@ Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je c
 - **Evaluace agenta:** sada testovacích zpráv (cena, sleva, prompt injection, off-topic) a automatická kontrola, že `needsOwner` padá správně.
 - **Mini admin:** přehled konverzací a leadů na webu, ne jen v Telegramu.
 - **Reálný GEO audit jako lead magnet:** formulář s URL, který na pozadí položí pár dotazů AI s vyhledáváním a ukáže, jestli firmu zmíní.
-- **Jinak:** dřív bych napojil Telegram (klíče od uživatele jsou "blocker"), abych mohl testovat celý tok od začátku.
 
 ---
 
