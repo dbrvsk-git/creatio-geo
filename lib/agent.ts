@@ -6,9 +6,12 @@ import type { Conversation, Message } from './db';
 
 export const MODEL_ID = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 // Záložní model, když hlavní neodpoví včas (výpadek nebo zaseknuté volání u Gemini).
-export const FALLBACK_MODEL_ID = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash';
+// Schválně z jiné řady: při výpadku se zasekly gemini-3.5-flash i 3.6-flash zároveň, flash-lite odpovídal do 1 s.
+export const FALLBACK_MODEL_ID = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 // Bez limitu se zaseknuté volání čekalo až do timeoutu funkce (300 s) a klient ani majitel se nic nedozvěděli.
-const ATTEMPT_TIMEOUT_MS = 25_000;
+// Hlavní model běžně odpovídá do 10 s, víc čekat nemá smysl. Záloze dáme rezervu.
+const PRIMARY_TIMEOUT_MS = 15_000;
+const FALLBACK_TIMEOUT_MS = 20_000;
 
 export const AGENT_INSTRUCTIONS = `Jsi Beata, AI asistentka marketingové agentury CREATIO, která se specializuje na GEO (Generative Engine Optimization).
 Odpovídáš lidem, kteří vyplnili kontaktní formulář na webu, a pokračuješ s nimi v chatu.
@@ -126,7 +129,7 @@ export async function runAgent(
     });
   }
 
-  const call = async (modelId: string) => {
+  const call = async (modelId: string, timeoutMs: number) => {
     const started = Date.now();
     const { output } = await generateText({
       model: google(modelId),
@@ -135,7 +138,7 @@ export async function runAgent(
       output: Output.object({ schema: agentOutputSchema }),
       temperature: 0.6,
       maxRetries: 1,
-      timeout: { totalMs: ATTEMPT_TIMEOUT_MS },
+      timeout: { totalMs: timeoutMs },
     });
     console.log('[agent] %s odpověděl za %d ms (%s)', modelId, Date.now() - started, trigger);
     return output;
@@ -143,10 +146,10 @@ export async function runAgent(
 
   let output: AgentOutput;
   try {
-    output = await call(MODEL_ID);
+    output = await call(MODEL_ID, PRIMARY_TIMEOUT_MS);
   } catch (err) {
     console.error('[agent] %s selhal, zkouším záložní %s:', MODEL_ID, FALLBACK_MODEL_ID, err);
-    output = await call(FALLBACK_MODEL_ID);
+    output = await call(FALLBACK_MODEL_ID, FALLBACK_TIMEOUT_MS);
   }
   // pojistka k pravidlu v promptu: dlouhé pomlčky (en/em dash) nahradíme spojovníkem
   const dashes = new RegExp('\\s*[' + String.fromCharCode(0x2013, 0x2014) + ']\\s*', 'g');
