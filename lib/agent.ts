@@ -5,6 +5,10 @@ import { knowledgeForAgent } from './knowledge';
 import type { Conversation, Message } from './db';
 
 export const MODEL_ID = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+// Záložní model, když hlavní neodpoví včas (výpadek nebo zaseknuté volání u Gemini).
+export const FALLBACK_MODEL_ID = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash';
+// Bez limitu se zaseknuté volání čekalo až do timeoutu funkce (300 s) a klient ani majitel se nic nedozvěděli.
+const ATTEMPT_TIMEOUT_MS = 25_000;
 
 export const AGENT_INSTRUCTIONS = `Jsi Beata, AI asistentka marketingové agentury CREATIO, která se specializuje na GEO (Generative Engine Optimization).
 Odpovídáš lidem, kteří vyplnili kontaktní formulář na webu, a pokračuješ s nimi v chatu.
@@ -105,14 +109,25 @@ export async function runAgent(
     });
   }
 
-  const { output } = await generateText({
-    model: google(MODEL_ID),
-    instructions: `${AGENT_INSTRUCTIONS}\n\n${context}`,
-    messages,
-    output: Output.object({ schema: agentOutputSchema }),
-    temperature: 0.6,
-    maxRetries: 2,
-  });
+  const call = async (modelId: string) => {
+    const started = Date.now();
+    const { output } = await generateText({
+      model: google(modelId),
+      instructions: `${AGENT_INSTRUCTIONS}\n\n${context}`,
+      messages,
+      output: Output.object({ schema: agentOutputSchema }),
+      temperature: 0.6,
+      maxRetries: 1,
+      timeout: { totalMs: ATTEMPT_TIMEOUT_MS },
+    });
+    console.log('[agent] %s odpověděl za %d ms (%s)', modelId, Date.now() - started, trigger);
+    return output;
+  };
 
-  return output;
+  try {
+    return await call(MODEL_ID);
+  } catch (err) {
+    console.error('[agent] %s selhal, zkouším záložní %s:', MODEL_ID, FALLBACK_MODEL_ID, err);
+    return await call(FALLBACK_MODEL_ID);
+  }
 }

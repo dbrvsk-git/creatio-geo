@@ -125,7 +125,8 @@ sequenceDiagram
 ### Jak řeším spolehlivost
 
 - **Jeden zdroj pravdy o cenách:** [`lib/knowledge.ts`](lib/knowledge.ts) čte web i agent, takže agent nemůže říct jinou cenu, než jaká je na stránce.
-- **Model selže:** klient dostane vlídnou záložní odpověď, konverzace se přepne na `waiting_owner` a majitel dostane upozornění.
+- **Model neodpovídá:** každé volání Gemini má limit 25 s. Když hlavní model (`gemini-3.5-flash`) nestihne odpovědět nebo spadne, zkusí se záložní `gemini-3.6-flash`. Při testu se stalo, že se volání zaseklo a funkce čekala až do 300 s limitu Vercelu, klient ani majitel se nic nedozvěděli. Limit to teď zachytí.
+- **Model selže i napodruhé:** klient dostane vlídnou záložní odpověď, konverzace se přepne na `waiting_owner` a majitel dostane upozornění. Když selže zpracování pokynu z Telegramu, majitel dostane výzvu poslat odpověď doslova přes `!text`.
 - **Telegram webhook** je chráněný tajným tokenem (`X-Telegram-Bot-Api-Secret-Token`) a přijímá jen zprávy z nastavené skupiny.
 - **Limity:** 2 000 znaků na zprávu, 30 zpráv návštěvníka na vlákno, honeypot ve formuláři.
 - **Soukromí vlákna:** ID konverzace je náhodné UUID. Interní zprávy (pokyny, dotazy) API návštěvníkovi nikdy nevrací.
