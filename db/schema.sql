@@ -46,3 +46,11 @@ create table if not exists telegram_links (
 alter table conversations add column if not exists reply_channel text
   check (reply_channel in ('chat', 'email', 'phone'));
 alter table conversations add column if not exists phone text;
+
+-- Limit počtu požadavků (proti spamu, který by vyčerpal kvótu Gemini a zahltil Telegram).
+-- key = "akce:hash IP" nebo "akce:global"; staré záznamy se průběžně mažou.
+create table if not exists rate_hits (
+  key        text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rate_hits_key_idx on rate_hits (key, created_at);

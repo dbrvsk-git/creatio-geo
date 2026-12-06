@@ -2,7 +2,28 @@
 const API = 'https://api.telegram.org';
 
 export function escapeHtml(text: string) {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Adresy webů a URL v textu (s http i bez něj). Ne e-maily: před doménou nesmí být "@".
+const LINKISH = /(?<![\p{L}\d@._-])((?:https?:\/\/|www\.)?(?:[\p{L}\d-]+\.)+\p{L}{2,}(?:[/?#][^\s<>"']*)?)/giu;
+
+/**
+ * "Zneškodní" odkazy, aby z nich Telegram neudělal klikací odkaz (ochrana týmu před phishingem
+ * podstrčeným přes formulář nebo chat): http -> hxxp, tečky -> [.]. Text zůstane čitelný.
+ */
+export function defangLinks(text: string) {
+  return text.replace(LINKISH, (m) => m.replace(/^http/i, 'hxxp').replace(/\./g, '[.]'));
+}
+
+/** Text od klienta nebo z modelu do HTML zprávy pro Telegram: bez odkazů a bez HTML. */
+export function safeText(text: string) {
+  return escapeHtml(defangLinks(text));
 }
 
 export function telegramConfigured() {

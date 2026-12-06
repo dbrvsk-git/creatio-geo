@@ -2,6 +2,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { countVisitorMessages, getConversation, getPublicMessages } from '@/lib/db';
 import { handleVisitorMessage } from '@/lib/flow';
+import { LIMITS, rateLimited } from '@/lib/ratelimit';
 
 const MAX_VISITOR_MESSAGES = 30;
 const uuid = z.uuid();
@@ -31,6 +32,8 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[id]'>
   const body = await request.json().catch(() => null);
   const parsed = z.object({ message: z.string().trim().min(1).max(2000) }).safeParse(body);
   if (!parsed.success) return Response.json({ error: 'Prázdná zpráva' }, { status: 400 });
+  const limited = await rateLimited(request, LIMITS.chat);
+  if (limited) return limited;
 
   const conversation = await getConversation(id);
   if (!conversation) return Response.json({ error: 'Konverzace nenalezena' }, { status: 404 });

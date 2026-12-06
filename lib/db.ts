@@ -138,3 +138,17 @@ export async function conversationByShortId(shortId: string): Promise<string | n
   }[];
   return rows[0]?.id ?? null;
 }
+
+/**
+ * Zaznamená požadavek pod klíčem a vrátí false, když už bylo v okně dosaženo limitu.
+ * Jednoduché počítání v Postgresu, na objem tohohle webu stačí (souběh dvou požadavků může limit o kus přetáhnout).
+ */
+export async function takeRateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+  const rows = (await sql()`
+    select count(*)::int as n from rate_hits
+    where key = ${key} and created_at > now() - make_interval(secs => ${windowSeconds})`) as { n: number }[];
+  if (rows[0].n >= limit) return false;
+  await sql()`insert into rate_hits (key) values (${key})`;
+  if (Math.random() < 0.02) await sql()`delete from rate_hits where created_at < now() - interval '1 day'`;
+  return true;
+}

@@ -13,7 +13,7 @@ import {
   type Conversation,
   type ReplyChannel,
 } from './db';
-import { escapeHtml, sendToOwnerGroup, type TelegramUpdate } from './telegram';
+import { escapeHtml, safeText, sendToOwnerGroup, type TelegramUpdate } from './telegram';
 
 const FALLBACK_REPLY =
   'Děkuju za zprávu! Teď se mi technicky nedaří odpovědět, tak jsem ji rovnou předala kolegům. Ozvou se vám tady v chatu.';
@@ -24,7 +24,7 @@ const shortId = (id: string) => id.slice(0, 6);
 
 function header(c: Conversation) {
   const who = [c.name, c.company].filter(Boolean).join(', ');
-  return `<b>${escapeHtml(who)}</b> · <code>#${shortId(c.id)}</code>`;
+  return `<b>${safeText(who)}</b> · <code>#${shortId(c.id)}</code>`;
 }
 
 async function notifyOwner(conversationId: string, html: string) {
@@ -50,7 +50,7 @@ export async function handleVisitorMessage(conversationId: string, text: string,
       notify: () =>
         notifyOwner(
           conversationId,
-          `💬 ${header(conversation)}\n${escapeHtml(text)}\n\n<i>Konverzaci máte převzatou. Odpovězte na tuto zprávu a text půjde klientovi doslova.</i>`,
+          `💬 ${header(conversation)}\n${safeText(text)}\n\n<i>Konverzaci máte převzatou. Odpovězte na tuto zprávu a text půjde klientovi doslova.</i>`,
         ),
     };
   }
@@ -68,7 +68,7 @@ export async function handleVisitorMessage(conversationId: string, text: string,
       notify: () =>
         notifyOwner(
           conversationId,
-          `⚠️ ${header(conversation)}\nAgent nedokázal odpovědět (chyba modelu). Zpráva klienta:\n\n${escapeHtml(text)}\n\n<i>Odpovězte na tuto zprávu a agent to klientovi předá.</i>`,
+          `⚠️ ${header(conversation)}\nAgent nedokázal odpovědět (chyba modelu). Zpráva klienta:\n\n${safeText(text)}\n\n<i>Odpovězte na tuto zprávu a agent to klientovi předá.</i>`,
         ),
     };
   }
@@ -85,12 +85,12 @@ export async function handleVisitorMessage(conversationId: string, text: string,
 
   const temp = TEMPERATURE_LABEL[output.leadTemperature];
   const intro = isFirst
-    ? `🆕 <b>Nová poptávka</b> ${temp}\n${header(conversation)}\n${escapeHtml(conversation.email)}${conversation.website ? ' · ' + escapeHtml(conversation.website) : ''}`
+    ? `🆕 <b>Nová poptávka</b> ${temp}\n${header(conversation)}\n${escapeHtml(conversation.email)}${conversation.website ? ' · <code>' + escapeHtml(conversation.website) + '</code>' : ''}`
     : `💬 ${header(conversation)} ${temp}`;
 
   const body = output.needsOwner
-    ? `${intro}\n\n<b>Klient:</b> ${escapeHtml(text)}\n\n❓ <b>Potřebuji vaši radu:</b> ${escapeHtml(output.ownerQuestion ?? '')}\n<i>Klientovi jsem napsala, že to ověřím.</i>\n\n↩️ Odpovězte na tuto zprávu, já to klientovi předám.`
-    : `${intro}\n\n<b>Klient:</b> ${escapeHtml(text)}\n<b>Agent:</b> ${escapeHtml(output.reply)}\n\n<i>${escapeHtml(output.summary)}</i>`;
+    ? `${intro}\n\n<b>Klient:</b> ${safeText(text)}\n\n❓ <b>Potřebuji vaši radu:</b> ${safeText(output.ownerQuestion ?? '')}\n<i>Klientovi jsem napsala, že to ověřím.</i>\n\n↩️ Odpovězte na tuto zprávu, já to klientovi předám.`
+    : `${intro}\n\n<b>Klient:</b> ${safeText(text)}\n<b>Agent:</b> ${safeText(output.reply)}\n\n<i>${safeText(output.summary)}</i>`;
 
   return { reply: msg, notify: () => notifyOwner(conversationId, body) };
 }
@@ -204,10 +204,10 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
     const visible = all.filter((m) => m.role === 'visitor' || m.role === 'agent' || m.role === 'owner');
     const last = visible
       .slice(-6)
-      .map((m) => `<b>${m.role === 'visitor' ? 'Klient' : m.role === 'agent' ? 'Agent' : 'Tým'}:</b> ${escapeHtml(m.content.slice(0, 300))}`)
+      .map((m) => `<b>${m.role === 'visitor' ? 'Klient' : m.role === 'agent' ? 'Agent' : 'Tým'}:</b> ${safeText(m.content.slice(0, 300))}`)
       .join('\n');
     await ack(
-      `📋 ${header(conversation)}\nStav: ${conversation.status}\n${escapeHtml(conversation.lead_summary ?? '')}\n\n${last}`,
+      `📋 ${header(conversation)}\nStav: ${conversation.status}\n${safeText(conversation.lead_summary ?? '')}\n\n${last}`,
     );
     return;
   }
@@ -232,7 +232,7 @@ export async function handleOwnerUpdate(update: TelegramUpdate) {
       lead_summary: output.summary,
       lead_temperature: output.leadTemperature,
     });
-    await ack(`✅ Předáno klientovi:\n<i>${escapeHtml(output.reply)}</i>${channelReminder(conversation)}`);
+    await ack(`✅ Předáno klientovi:\n<i>${safeText(output.reply)}</i>${channelReminder(conversation)}`);
   } catch (err) {
     console.error('[agent] pokyn majitele selhal:', err);
     await ack(`⚠️ Agent teď nedokázal odpovědět. Pošlete text doslova s vykřičníkem: <code>!vaše odpověď</code>`);

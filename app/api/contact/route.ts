@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 import { z } from 'zod';
+import { LIMITS, rateLimited } from '@/lib/ratelimit';
 import { createConversation, getConversation, getPublicMessages } from '@/lib/db';
 import { handleVisitorMessage } from '@/lib/flow';
 
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  const limited = await rateLimited(request, LIMITS.contact);
+  if (limited) return limited;
   const { name, email, company, website, message } = parsed.data;
 
   const conversation = await createConversation({

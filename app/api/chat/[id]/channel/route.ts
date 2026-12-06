@@ -2,6 +2,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { getConversation } from '@/lib/db';
 import { handleChannelChoice } from '@/lib/flow';
+import { LIMITS, rateLimited } from '@/lib/ratelimit';
 
 const uuid = z.uuid();
 const body = z.discriminatedUnion('channel', [
@@ -26,6 +27,8 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[id]/c
     const phoneIssue = parsed.error.issues.find((i) => i.path[0] === 'phone');
     return Response.json({ error: phoneIssue?.message ?? 'Neplatná volba' }, { status: 400 });
   }
+  const limited = await rateLimited(request, LIMITS.channel);
+  if (limited) return limited;
   const conversation = await getConversation(id);
   if (!conversation) return Response.json({ error: 'Konverzace nenalezena' }, { status: 404 });
 

@@ -130,6 +130,8 @@ sequenceDiagram
 - **Model selže i napodruhé:** klient dostane vlídnou záložní odpověď, konverzace se přepne na `waiting_owner` a majitel dostane upozornění. Když selže zpracování pokynu z Telegramu, majitel dostane výzvu poslat odpověď doslova přes `!text`.
 - **Telegram webhook** je chráněný tajným tokenem (`X-Telegram-Bot-Api-Secret-Token`) a přijímá jen zprávy z nastavené skupiny.
 - **Limity:** 2 000 znaků na zprávu, 30 zpráv návštěvníka na vlákno, honeypot ve formuláři.
+- **Limit požadavků:** nové konverzace 5 za hodinu z jedné IP a 60 za hodinu celkem, zprávy v chatu 20 za 10 minut z jedné IP. Počítá se v tabulce `rate_hits` v Postgresu (IP jen jako zkrácený hash), bez další služby. Chrání kvótu Gemini a Telegram skupinu před zahlcením.
+- **Podvržený kód:** chat vypisuje zprávy v Reactu jako text (žádné `innerHTML`), dotazy do DB jsou parametrizované, Beata nemá nástroje, jen píše text. Do Telegramu jde všechno přes `escapeHtml` (včetně uvozovek) a odkazy od klienta i z modelu se "zneškodní" (`hxxps://zly-web[.]example`), aby tým nemohl kliknout na podstrčený phishing. Web z formuláře je v `<code>`, náhledy odkazů jsou vypnuté.
 - **Soukromí vlákna:** ID konverzace je náhodné UUID. Interní zprávy (pokyny, dotazy) API návštěvníkovi nikdy nevrací.
 
 ### Web sám dělá GEO
@@ -245,7 +247,7 @@ Claude Code neumí sdílet konverzaci odkazem jako chatgpt.com/share, proto je c
 - **E-mailová kopie pro návštěvníka:** odkaz zpět do vlákna e-mailem (Resend), aby odpověď od týmu nepropásl, když nemá otevřený web.
 - **Streamování odpovědi** (`streamText`), aby text naskakoval postupně místo ~5-10 s čekání.
 - **Rezervace termínu:** napojit kalendář (Cal.com), aby agent nabídl volné sloty sám a dotaz na majitele odpadl.
-- **Ochrana proti zneužití:** Vercel BotID nebo rate limit na IP. Teď stačí honeypot a limit zpráv.
+- **Ochrana proti zneužití:** Vercel BotID na formulář. Limit požadavků na IP už je, BotID by navíc odlišil boty od lidí.
 - **Evaluace agenta:** sada testovacích zpráv (cena, sleva, prompt injection, off-topic) a automatická kontrola, že `needsOwner` padá správně.
 - **Mini admin:** přehled konverzací a leadů na webu, ne jen v Telegramu.
 - **Reálný GEO audit jako lead magnet:** formulář s URL, který na pozadí položí pár dotazů AI s vyhledáváním a ukáže, jestli firmu zmíní.
