@@ -11,9 +11,9 @@ function clientId(request: Request) {
 }
 
 export const LIMITS = {
-  // nové konverzace: 5 za hodinu z jedné IP a 60 za hodinu celkem (chrání kvótu Gemini i při útoku z více IP)
+  // nové konverzace: 15 za hodinu z jedné IP (víc lidí v jedné kanceláři sdílí IP) a 60 za hodinu celkem (chrání kvótu Gemini i při útoku z více IP)
   contact: [
-    { action: 'contact', limit: 5, windowSeconds: 3600, scope: 'ip' },
+    { action: 'contact', limit: 15, windowSeconds: 3600, scope: 'ip' },
     { action: 'contact', limit: 60, windowSeconds: 3600, scope: 'global' },
   ],
   // zprávy v chatu: 20 za 10 minut z jedné IP (k tomu limit 30 zpráv na konverzaci v route)
