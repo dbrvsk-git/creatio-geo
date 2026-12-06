@@ -20,7 +20,9 @@ export function ContactChat() {
   const [draft, setDraft] = useState('');
   // optimisticky zobrazená zpráva návštěvníka, než ji potvrdí server. Drží se zvlášť,
   // aby její dočasné ID nikdy nepřepsalo lastId (jinak by polling přestal dotahovat nové zprávy).
-  const [pending, setPending] = useState<string | null>(null);
+  // after = poslední známé ID v okamžiku odeslání; jakmile polling přinese zprávu návštěvníka s vyšším ID,
+  // server ji uložil a dočasnou kopii skryjeme (jinak by byla zpráva vidět dvakrát).
+  const [pending, setPending] = useState<{ text: string; after: number } | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const lastId = useRef(0);
 
@@ -116,7 +118,7 @@ export function ContactChat() {
     if (!text || !conversationId || sending) return;
     setDraft('');
     setError(null);
-    setPending(text);
+    setPending({ text, after: lastId.current });
     setSending(true);
     try {
       const res = await fetch(`/api/chat/${conversationId}`, {
@@ -229,11 +231,13 @@ export function ContactChat() {
       <div className="chat-log" ref={logRef} aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>
-            {m.role !== 'visitor' && <span className="who">{m.role === 'owner' ? 'tým creatio' : <><span className="nm">Beata</span> (ai)</>}</span>}
+            {m.role !== 'visitor' && <span className="bubble-who">{m.role === 'owner' ? 'tým creatio' : <><span className="nm">Beata</span> (ai)</>}</span>}
             {m.content}
           </div>
         ))}
-        {pending && <div className="bubble visitor">{pending}</div>}
+        {pending && !messages.some((m) => m.role === 'visitor' && m.id > pending.after) && (
+          <div className="bubble visitor">{pending.text}</div>
+        )}
         {sending && (
           <div className="typing" aria-label="Píše odpověď">
             <i />
